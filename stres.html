@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stres w organizacji – Notatki</title>
+<style>
+  :root {
+    --bg:       #0c0606;
+    --card:     #180b0b;
+    --border:   #2b1414;
+    --text:     #e6edf6;
+    --muted:    #8f7272;
+
+    /* red accent */
+    --nc:       #ef4444;
+    --nc-dim:   rgba(239,68,68,.13);
+    --nc-glow:  rgba(239,68,68,.30);
+    --nc-border:rgba(239,68,68,.32);
+
+    /* light content area */
+    --c-bg:     #fff7f7;
+    --c-text:   #2b1010;
+    --c-muted:  #6e4848;
+    --c-border: #f6d0d0;
+    --c-head:   #b91c1c;
+    --c-head2:  #dc2626;
+    --c-row:    #fdeeee;
+
+    /* status colors */
+    --green:  #4ade80;
+    --blue:   #60a5fa;
+    --yellow: #fbbf24;
+    --orange: #fb923c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(239,68,68,.020) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(239,68,68,.020) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    padding: 1rem 1.5rem;
+    background: rgba(8,8,15,.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 2px solid var(--nc);
+    display: flex; align-items: center; gap: .55rem; flex-wrap: wrap;
+  }
+  nav a { color: #c4c4dc; text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+  nav a:hover { color: var(--nc); }
+  nav .sep { color: var(--nc); opacity: .5; font-size: .9rem; }
+  nav .current { color: var(--text); font-weight: 700; font-size: .9rem; }
+
+  /* ── LAYOUT ── */
+  .layout {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 2.8rem;
+    align-items: start;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    position: sticky; top: 60px;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding: 1.4rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .toc::-webkit-scrollbar { width: 3px; }
+  .toc::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .toc-title {
+    font-size: .63rem; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted);
+    padding-bottom: .7rem; border-bottom: 1px solid var(--border); margin-bottom: .9rem;
+  }
+  .toc-group { margin-bottom: 1.1rem; }
+  .toc-group-label {
+    font-size: .6rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--nc); opacity: .75; margin-bottom: .3rem;
+  }
+  .toc a {
+    display: block; padding: .28rem .55rem; border-radius: 5px;
+    font-size: .78rem; color: var(--muted); text-decoration: none; line-height: 1.4;
+    transition: color .15s, background .15s;
+  }
+  .toc a:hover { color: var(--text); background: var(--nc-dim); }
+  .toc a.active { color: var(--nc); background: var(--nc-dim); font-weight: 600; }
+
+  /* ── MAIN ── */
+  .content { min-width: 0; padding: 2.2rem 0; }
+
+  /* Page header */
+  .page-header { margin-bottom: 2.4rem; }
+  .subject-icon { font-size: 2.6rem; margin-bottom: .7rem; filter: drop-shadow(0 0 14px var(--nc)); }
+  .subject-tag {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: var(--nc-dim); border: 1px solid var(--nc-border);
+    border-radius: 20px; padding: .22rem .8rem;
+    font-size: .7rem; font-weight: 700; color: var(--nc);
+    text-transform: uppercase; letter-spacing: .1em; margin-bottom: .9rem;
+  }
+  .page-header h1 {
+    font-size: clamp(1.5rem, 4vw, 2.1rem); font-weight: 800; line-height: 1.2; margin-bottom: .5rem;
+    background: linear-gradient(90deg, #fff 45%, var(--nc));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .page-header .subtitle { color: var(--muted); font-size: .88rem; max-width: 640px; line-height: 1.6; }
+  .accent-line { width: 44px; height: 2px; background: var(--nc); box-shadow: 0 0 8px var(--nc); border-radius: 2px; margin: 1rem 0; }
+
+  /* Exam strip */
+  .exam-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: .7rem; margin-bottom: 2.2rem; }
+  .exam-badge { background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: .9rem 1.1rem; }
+  .exam-badge .label { font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .25rem; }
+  .exam-badge .value { font-size: .92rem; font-weight: 700; color: var(--text); }
+  .exam-badge.hi { border-color: var(--nc-border); background: var(--nc-dim); }
+  .exam-badge.hi .value { color: var(--nc); }
+
+  /* Group divider */
+  .group-divider { display: flex; align-items: center; gap: 1rem; margin: 2.8rem 0 1.8rem; }
+  .group-divider-label {
+    font-size: .66rem; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; white-space: nowrap;
+    padding: .28rem .85rem; border-radius: 20px;
+  }
+  .gdl-fund     { background: rgba(96,165,250,.12); color: var(--blue);   border: 1px solid rgba(96,165,250,.25); }
+  .gdl-core     { background: var(--nc-dim);          color: var(--nc);    border: 1px solid var(--nc-border); }
+  .gdl-valid    { background: rgba(52,211,153,.1);     color: #34d399;     border: 1px solid rgba(52,211,153,.22); }
+  .gdl-stat     { background: rgba(74,222,128,.1);     color: var(--green); border: 1px solid rgba(74,222,128,.22); }
+  .gdl-exam     { background: rgba(251,146,60,.14);   color: var(--orange);border: 1px solid rgba(251,146,60,.3); }
+  .gdl-lit      { background: rgba(138,117,96,.14);    color: var(--muted); border: 1px solid rgba(138,117,96,.3); }
+  .group-divider-line { flex: 1; height: 1px; background: var(--border); }
+
+  /* ── SECTION ── */
+  section { margin-bottom: 3rem; scroll-margin-top: 72px; }
+
+  .section-header {
+    display: flex; align-items: flex-start; gap: .9rem;
+    margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0;
+    background: var(--nc-dim); border: 1px solid var(--nc-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .95rem; font-weight: 900; color: var(--nc);
+  }
+  .section-header-text h2 { font-size: 1.1rem; font-weight: 800; color: #fff; line-height: 1.3; margin-bottom: .18rem; }
+  .section-header-text .src-tag { font-size: .7rem; color: var(--muted); font-style: italic; }
+  .section-header-text .src-tag span { color: var(--nc); opacity: .85; font-style: normal; }
+
+  /* ── LIGHT CONTENT CARD ── */
+  .lcard {
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 13px;
+    padding: 1.5rem 1.7rem;
+    margin-bottom: .9rem;
+    color: var(--c-text);
+  }
+
+  .lcard h3 {
+    font-size: .97rem; font-weight: 800;
+    color: var(--c-head); margin-bottom: .85rem;
+    padding-bottom: .5rem; border-bottom: 2px solid #fbd0d0;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .lcard h4 {
+    font-size: .88rem; font-weight: 700;
+    color: var(--c-head2); margin: 1rem 0 .5rem;
+  }
+  .lcard > p { font-size: .875rem; line-height: 1.68; color: var(--c-text); margin-bottom: .6rem; }
+
+  /* Arrow list */
+  .alist { list-style: none; padding: 0; }
+  .alist li {
+    position: relative; padding: .38rem .4rem .38rem 1.5rem;
+    font-size: .875rem; line-height: 1.68; color: var(--c-text);
+    border-bottom: 1px solid rgba(239,68,68,.1);
+  }
+  .alist li:last-child { border-bottom: none; }
+  .alist li::before { content: '→'; position: absolute; left: 0; top: .38rem; color: var(--nc); font-weight: 700; }
+  .alist li strong { color: var(--c-head); }
+  .alist li em { color: var(--c-muted); font-style: italic; }
+
+  /* Numbered list */
+  .nlist { padding-left: 1.3rem; }
+  .nlist li {
+    font-size: .875rem; line-height: 1.7; color: var(--c-text);
+    padding: .25rem 0; border-bottom: 1px solid rgba(239,68,68,.07);
+  }
+  .nlist li:last-child { border-bottom: none; }
+  .nlist li strong { color: var(--c-head); }
+
+  /* Table */
+  .ltable { width: 100%; border-collapse: collapse; font-size: .835rem; margin: .6rem 0; border-radius: 10px; overflow: hidden; }
+  .ltable th {
+    text-align: left; padding: .55rem .85rem;
+    background: var(--nc); color: #fff;
+    font-size: .73rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .ltable td { padding: .5rem .85rem; color: var(--c-text); border-bottom: 1px solid var(--c-border); vertical-align: top; line-height: 1.5; }
+  .ltable tr:last-child td { border-bottom: none; }
+  .ltable tr:nth-child(even) td { background: rgba(239,68,68,.05); }
+  .ltable tr:hover td { background: rgba(239,68,68,.09); }
+  .ltable td strong { color: var(--c-head); }
+
+  /* Two-col grid */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: .8rem; }
+
+  /* Pill */
+  .pill { display: inline-block; padding: .12rem .5rem; border-radius: 5px; font-size: .73rem; font-weight: 700; }
+  .pill-v { background: var(--nc-dim); color: var(--nc); border: 1px solid var(--nc-border); }
+  .pill-g { background: rgba(74,222,128,.1); color: #15803d; border: 1px solid rgba(74,222,128,.2); }
+  .pill-b { background: rgba(96,165,250,.1); color: #b91c1c; border: 1px solid rgba(96,165,250,.2); }
+  .pill-y { background: rgba(251,191,36,.1); color: #b8860b; border: 1px solid rgba(251,191,36,.2); }
+  .pill-r { background: rgba(220,38,38,.1); color: #dc2626; border: 1px solid rgba(220,38,38,.25); }
+
+  /* Callout */
+  .callout {
+    border-radius: 9px; padding: .85rem 1.1rem;
+    margin: .7rem 0; font-size: .855rem; line-height: 1.72;
+    display: flex; gap: .75rem; align-items: flex-start;
+    color: var(--text);
+  }
+  .callout .ci { font-size: .95rem; flex-shrink: 0; margin-top: .05rem; }
+  .callout.exam  { background: rgba(239,68,68,.16); border-left: 3px solid var(--nc); }
+  .callout.tip   { background: rgba(74,222,128,.13);  border-left: 3px solid var(--green); }
+  .callout.warn  { background: rgba(251,191,36,.14);  border-left: 3px solid var(--yellow); }
+  .callout.info  { background: rgba(96,165,250,.13);  border-left: 3px solid var(--blue); }
+  .callout strong { color: #fff; }
+
+  /* Callout wewnątrz jasnych kart — ciemny tekst */
+  .lcard .callout { color: var(--c-text); }
+  .lcard .callout strong { color: var(--c-head); }
+  .lcard .callout.exam { background: rgba(239,68,68,.12); }
+  .lcard .callout.tip  { background: rgba(74,222,128,.12); }
+  .lcard .callout.warn { background: rgba(251,191,36,.16); }
+  .lcard .callout.info { background: rgba(96,165,250,.12); }
+
+  /* Formula box */
+  .formula {
+    background: #200d0d; border: 1px solid var(--nc-border); border-radius: 9px;
+    padding: .8rem 1.1rem; margin: .7rem 0; text-align: center;
+    font-size: 1.05rem; font-weight: 700; color: var(--nc); letter-spacing: .02em;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+  }
+  .lcard .formula {
+    background: #fdeaea; color: var(--c-head); border-color: var(--c-border);
+  }
+  .formula small { display: block; font-size: .72rem; font-weight: 500; color: var(--c-muted); margin-top: .35rem; letter-spacing: 0; font-family: 'Segoe UI', sans-serif; }
+
+  /* Section summary box */
+  .summary-box {
+    background: linear-gradient(135deg, rgba(239,68,68,.12), rgba(220,38,38,.06));
+    border: 1px solid var(--nc-border); border-radius: 13px;
+    padding: 1.3rem 1.5rem; margin-top: 1rem;
+  }
+  .summary-box h4 { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--nc); margin-bottom: .8rem; }
+  .summary-box ul { list-style: none; padding: 0; }
+  .summary-box li { font-size: .855rem; line-height: 1.6; color: var(--text); padding: .25rem 0 .25rem 1.4rem; position: relative; }
+  .summary-box li::before { content: '◆'; position: absolute; left: 0; color: var(--nc); font-size: .7rem; top: .45rem; }
+  .summary-box li strong { color: #fff; }
+
+  /* Summary-box wewnątrz jasnych kart — ciemny tekst na jasnym tle */
+  .lcard .summary-box {
+    background: linear-gradient(135deg, rgba(239,68,68,.10), rgba(220,38,38,.04));
+    border: 1px solid var(--c-border);
+  }
+  .lcard .summary-box h4 { color: var(--c-head); }
+  .lcard .summary-box li { color: var(--c-text); }
+  .lcard .summary-box li strong { color: var(--c-head); }
+
+  /* Exam Q&A item */
+  .qitem { border-bottom: 1px solid var(--c-border); padding: .85rem 0; }
+  .qitem:last-child { border-bottom: none; }
+  .qitem .q { font-size: .88rem; font-weight: 700; color: var(--c-head); margin-bottom: .4rem; }
+  .qitem .q b { color: var(--nc); margin-right: .35rem; }
+  .qopts { list-style: none; padding: 0; margin: .4rem 0 0; }
+  .qopts li {
+    font-size: .84rem; line-height: 1.5; color: var(--c-text);
+    padding: .32rem .55rem .32rem 1.7rem; position: relative;
+    border-radius: 6px; margin-bottom: .22rem; border: 1px solid transparent;
+  }
+  .qopts li::before { content: '○'; position: absolute; left: .5rem; top: .34rem; color: var(--c-muted); font-size: .7rem; }
+  .qopts li.ok {
+    background: rgba(74,222,128,.14); color: #15803d; font-weight: 700;
+    border-color: rgba(74,222,128,.4);
+  }
+  .qopts li.ok::before { content: '✓'; color: #15803d; font-weight: 900; font-size: .78rem; left: .45rem; }
+  .qitem .note { font-size: .8rem; color: var(--c-muted); font-style: italic; padding-left: 1.7rem; margin-top: .35rem; }
+
+  footer { position: relative; z-index: 1; text-align: center; padding: 2rem; color: var(--muted); font-size: .72rem; border-top: 1px solid var(--border); }
+
+  /* Mobile */
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; gap: 0; padding: 0 1rem 4rem; }
+    .toc { position: static; max-height: none; overflow: visible; border: 1px solid var(--border); border-radius: 12px; background: var(--card); padding: 1rem 1.2rem; margin: 1rem 0; }
+    .two-col { grid-template-columns: 1fr; }
+    .exam-strip { grid-template-columns: 1fr 1fr; }
+    .ltable { font-size: .78rem; }
+    .ltable th, .ltable td { padding: .4rem .6rem; }
+  }
+  @media (max-width: 480px) {
+    .exam-strip { grid-template-columns: 1fr; }
+  }
+  /* ── SEMANTIC COLOR HELPERS ── */
+  .zysk   { color: #15803d; font-weight: 700; }   /* zysk / pozytyw */
+  .strata { color: #dc2626; font-weight: 700; }   /* strata / błąd */
+  .term   { color: #b91c1c; font-weight: 700; }   /* termin kluczowy */
+  .uwaga  { color: #c2410e; font-weight: 700; }   /* uwaga / wyjątek */
+  .gdl-a { background: rgba(74,222,128,.1); color: #4ade80; border: 1px solid rgba(74,222,128,.22); }
+  .gdl-b { background: rgba(251,191,36,.1); color: #fbbf24; border: 1px solid rgba(251,191,36,.25); }
+  .gdl-c { background: var(--nc-dim); color: var(--nc); border: 1px solid var(--nc-border); }
+  .gdl-d { background: rgba(167,139,250,.12); color: #a78bfa; border: 1px solid rgba(167,139,250,.28); }
+  .gdl-e { background: rgba(96,165,250,.12); color: #60a5fa; border: 1px solid rgba(96,165,250,.25); }
+  .gdl-f { background: rgba(45,212,191,.1); color: #2dd4bf; border: 1px solid rgba(45,212,191,.25); }
+  .lcard a { color: var(--c-head2); font-weight: 600; }
+
+  /* ── UKŁAD CORNELLA ── */
+  .ck { --ak: var(--c-head); --ak-j: var(--c-row); --ak2: #ef4444; --ink: var(--c-text); }
+  .ck .cornell { display: grid; grid-template-columns: minmax(140px, 27%) minmax(0, 1fr); border: 1px solid var(--c-border); border-radius: 11px; overflow: hidden; background: #fff; }
+  .ck .haslo { background: var(--c-row); padding: .95rem 1rem; border-top: 1px solid var(--c-border); font-weight: 800; font-size: .9rem; line-height: 1.3; color: var(--c-head); display: flex; flex-direction: column; gap: .35rem; }
+  .ck .haslo .ikona { font-size: 1.45rem; line-height: 1; }
+  .ck .haslo small { font-weight: 500; font-size: .74rem; color: var(--c-muted); }
+  .ck .tresc { padding: .95rem 1.15rem; border-top: 1px solid var(--c-border); border-left: 2px solid var(--c-border); display: flex; flex-direction: column; gap: .65rem; min-width: 0; font-size: .875rem; line-height: 1.68; color: var(--c-text); }
+  .ck .cornell > :nth-child(1), .ck .cornell > :nth-child(2) { border-top: 0; }
+  .ck .tresc p { margin: 0; }
+  .ck .tresc ul, .ck .tresc ol { padding-left: 1.25rem; }
+  .ck .tresc li { margin: .18rem 0; }
+  .ck .tresc b, .ck .tresc strong { color: var(--c-head); }
+  .ck table { width: 100%; border-collapse: collapse; font-size: .82rem; border-radius: 9px; overflow: hidden; }
+  .ck th { text-align: left; padding: .5rem .7rem; background: var(--c-head2); color: #fff; font-size: .74rem; letter-spacing: .03em; }
+  .ck th b { color: #fff; }
+  .ck td { padding: .45rem .7rem; border-bottom: 1px solid var(--c-border); vertical-align: top; line-height: 1.5; color: var(--c-text); }
+  .ck tr:nth-child(even) td { background: var(--c-row); }
+  .ck .tab-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ck .tab-wrap > table { min-width: 560px; }
+  .ck .karty { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .6rem; }
+  .ck .karta { border: 1px solid var(--c-border); border-radius: 10px; padding: .8rem .9rem; background: #fff; display: flex; flex-direction: column; gap: .4rem; }
+  .ck .karta h3 { font-size: .9rem; color: var(--c-head); margin: 0; }
+  .ck .karta .ikona { width: 36px; height: 36px; border-radius: 9px; background: var(--c-row); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .ck .przyklad { font-size: .82rem; color: var(--c-muted); }
+  .ck .przyklad b { color: var(--c-text); }
+  .ck .uwaga { background: rgba(251,191,36,.16); border-left: 3px solid var(--yellow); border-radius: 8px; padding: .7rem .9rem; }
+  .ck .badanie { background: #fff6f6; border: 1px solid var(--c-border); border-left: 3px solid var(--ak2); border-radius: 8px; padding: .7rem .9rem; }
+  .ck .przeplyw { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; color: var(--c-head2); font-weight: 800; }
+  .ck .przeplyw > b { background: var(--c-row); color: var(--c-head); border: 1px solid var(--c-border); border-radius: 999px; padding: .2rem .7rem; font-size: .8rem; }
+  .ck .duze { font-size: 1.02rem; font-weight: 700; color: var(--c-head); line-height: 1.45; }
+  .ck svg { max-width: 100%; height: auto; }
+  @media (max-width: 720px) {
+    .ck .cornell { grid-template-columns: 1fr; }
+    .ck .tresc { border-left: 0; border-top: 0; }
+  }
+
+  .wstecz-bar { position: sticky; top: var(--wstecz-top, 62px); z-index: 40; height: 0; overflow: visible;
+    padding: 0 1.5rem; pointer-events: none; }
+  .wstecz { position: relative; top: .7rem; pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem 1.15rem; border-radius: 999px; background: rgba(24,11,11,.92); border: 1px solid rgba(239,68,68,.6);
+    color: #ffe1e1; font-family: inherit; font-size: .85rem; font-weight: 600; text-decoration: none;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    transition: background .2s, border-color .2s, transform .1s; }
+  .wstecz:hover { background: rgba(70,18,18,.95); border-color: #ef4444; color: #fff; transform: translateY(-1px); }
+  .wstecz-odstep { height: 3.4rem; }
+  @media (max-width: 720px) { .wstecz-bar { padding: 0 1rem; } }
+
+  @media (min-width: 821px) { .toc { top: calc(var(--wstecz-top, 62px) + 3.4rem); max-height: calc(100vh - var(--wstecz-top, 62px) - 4.6rem); } }
+  section { scroll-margin-top: calc(var(--wstecz-top, 62px) + 3.6rem); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html">🔭 StudyZone</a>
+  <span class="sep">/</span>
+  <a href="swps.html">SWPS</a>
+  <span class="sep">/</span>
+  <a href="swps-rok5.html">Rok 5</a>
+  <span class="sep">/</span>
+  <a href="swps-stres.html">Stres w organizacji</a>
+  <span class="sep">/</span>
+  <span class="current">Notatki</span>
+</nav>
+<div class="wstecz-bar"><a class="wstecz" href="swps-stres.html">← Wróć do przedmiotu</a></div><div class="wstecz-odstep"></div>
+<script>(function(){function u(){var n=document.querySelector('nav');if(n)document.documentElement.style.setProperty('--wstecz-top',n.offsetHeight+'px');}
+u();addEventListener('DOMContentLoaded',u);addEventListener('load',u);addEventListener('resize',u);setTimeout(u,400);})();</script>
+
+<div class="layout">
+
+<aside class="toc">
+  <div class="toc-title">Spis treści</div>
+  <div class="toc-group">
+    <div class="toc-group-label">⚡ O przedmiocie</div>
+    <a href="#info">Zakres i zaliczenie</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">🌡️ W1 · Czym jest stres? Bodziec, reakcja, relacja, zasoby</div>
+    <a href="#S1">1 · Trzy sposoby definiowania stresu</a>
+    <a href="#S2">2 · Stres jako bodziec</a>
+    <a href="#S3">3 · Stres jako reakcja — koncepcje biologiczne</a>
+    <a href="#S4">4 · Stres jako reakcja — ujęcie psychologiczne</a>
+    <a href="#S5">5 · Stres jako relacja: wymagania a możliwości</a>
+    <a href="#S6">6 · Model poznawczo-transakcyjny Lazarusa i Folkman</a>
+    <a href="#S7">7 · Teoria zachowania zasobów Hobfolla (COR): czym są zasoby</a>
+    <a href="#S8">8 · Teoria COR: kiedy pojawia się stres, reguły i spirale</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">🛟 W2 · Wsparcie, radzenie sobie i objawy stresu</div>
+    <a href="#S9">9 · Model deterioracji wsparcia społecznego</a>
+    <a href="#S10">10 · Trzy ujęcia radzenia sobie: proces, strategia, styl</a>
+    <a href="#S11">11 · Radzenie sobie jako proces (Lazarus i Folkman)</a>
+    <a href="#S12">12 · Radzenie sobie jako strategia</a>
+    <a href="#S13">13 · Nowe formy radzenia sobie</a>
+    <a href="#S14">14 · Radzenie sobie jako styl</a>
+    <a href="#S15">15 · Pozytywne emocje w radzeniu sobie ze stresem</a>
+    <a href="#S16">16 · Efektywność radzenia sobie</a>
+    <a href="#S17">17 · Jak badamy stres? Kwestionariusze</a>
+    <a href="#S18">18 · Symptomy i biologia stresu</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">🔥 W3 · Stresory, trauma, stres w pracy i wypalenie</div>
+    <a href="#S19">19 · Rodzaje stresorów</a>
+    <a href="#S20">20 · Zespół stresu pourazowego (PTSD)</a>
+    <a href="#S21">21 · Wzrost potraumatyczny (PTG)</a>
+    <a href="#S22">22 · Tetris a objawy PTSD</a>
+    <a href="#S23">23 · Stres w organizacji i zdrowie</a>
+    <a href="#S24">24 · Wypalenie zawodowe: koncepcje Maslach</a>
+    <a href="#S25">25 · Dwuczynnikowa koncepcja Demerouti</a>
+    <a href="#S26">26 · Wypalenie: mity i odpowiedzialność organizacji</a>
+    <a href="#S27">27 · Zmęczenie pracą</a>
+    <a href="#S28">28 · Zaangażowanie w pracę</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">🏢 W4 · Praca–życie, modele stresu, job crafting i flow</div>
+    <a href="#S29">29 · Konflikt praca–rodzina</a>
+    <a href="#S30">30 · Facylitacja i równowaga praca–życie</a>
+    <a href="#S31">31 · Psychologia zdrowia w pracy (OHP)</a>
+    <a href="#S32">32 · Model wymagania–kontrola (Karasek)</a>
+    <a href="#S33">33 · Model wymagania–kontrola–wsparcie (Johnson)</a>
+    <a href="#S34">34 · Model braku równowagi wysiłek–nagroda (Siegrist)</a>
+    <a href="#S35">35 · Model wymagania w pracy–zasoby (JD-R)</a>
+    <a href="#S36">36 · Przekształcanie pracy (job crafting)</a>
+    <a href="#S37">37 · Przepływ (flow) w pracy</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">📌 Ściąga przed testem</div>
+    <a href="#S38">38 · Kto co wymyślił</a>
+    <a href="#S39">39 · Badania: kto, co, wynik, zastrzeżenie</a>
+    <a href="#S40">40 · Listy do policzenia</a>
+    <a href="#S41">41 · Pary pojęć, które łatwo pomylić</a>
+    <a href="#S42">42 · Typowe pułapki w pytaniach</a>
+  </div>
+  <div class="toc-group">
+    <div class="toc-group-label">📚 Źródła</div>
+    <a href="#lit">Materiały i literatura</a>
+  </div>
+</aside>
+
+<main class="content">
+
+  <div class="page-header">
+    <div class="subject-icon">🧯</div>
+    <div class="subject-tag">SWPS · Rok 5 · Semestr zimowy</div>
+    <h1>Stres w organizacji</h1>
+    <div class="accent-line"></div>
+    <p class="subtitle">Sposoby definiowania stresu (bodziec, reakcja, relacja), model poznawczo-transakcyjny Lazarusa i Folkman i teoria zachowania zasobów Hobfolla; model deterioracji wsparcia społecznego; radzenie sobie jako proces, strategia i styl, pozytywne emocje i efektywność radzenia sobie; objawy i biologia stresu; rodzaje stresorów, PTSD i wzrost potraumatyczny; stres w organizacji, wypalenie zawodowe (Maslach, Demerouti), zmęczenie i zaangażowanie w pracę; równowaga praca–życie; modele stresu w organizacji (wymagania–kontrola, wymagania–kontrola–wsparcie, wysiłek–nagroda, JD-R), przekształcanie pracy i przepływ.</p>
+  </div>
+
+  <div class="exam-strip" id="info">
+    <div class="exam-badge hi"><div class="label">Zaliczenie</div><div class="value">test 30 pytań jednokrotnego wyboru</div></div>
+    <div class="exam-badge"><div class="label">Próg</div><div class="value">min. 31 / 60 pkt</div></div>
+    <div class="exam-badge"><div class="label">Termin</div><div class="value">31.01.2027, 14:50</div></div>
+    <div class="exam-badge"><div class="label">Zakres</div><div class="value">wykłady + literatura obowiązkowa</div></div>
+  </div>
+
+  <div class="callout info">
+    <span class="ci">ℹ️</span><div>Notatka idzie za <strong>4 wykładami</strong> — to cały materiał na test (materiały z warsztatów pominięto; z warsztatów jest osobny projekt grupowy, 20/40 pkt). Wykłady opracowane są w całości, także z grafik w prezentacjach (schematy modeli, wykresy, badania). Na końcu jest <strong>ściąga</strong>: kto co wymyślił, wszystkie badania z wynikami, listy „ile czego” i pary pojęć, które łatwo pomylić. Każdy blok ma układ Cornella: <strong>hasło po lewej, notatka po prawej</strong>. Wady koncepcji i zastrzeżenia do badań są w żółtych ramkach 🪤 — wykład często o nie pyta. Kliknij <strong>🙈 Tryb powtórki</strong>, żeby zasłonić definicje i sprawdzić się.</div>
+  </div>
+
+  <!-- ══════════ WYKŁAD 1 · CZYM JEST STRES? BODZIEC, REAKCJA, RELACJA, ZASOBY ══════════ -->
+  <div class="group-divider" id="W1">
+    <span class="group-divider-label gdl-core">🌡️ Wykład 1 · Czym jest stres? Bodziec, reakcja, relacja, zasoby</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="callout exam"><span class="ci">⚡</span><div><strong>W skrócie:</strong> Stres można definiować na trzy sposoby: jako <b>bodziec</b> (coś się dzieje — Janis, Holmes i Rahe), jako <b>reakcję</b> organizmu (Cannon, Selye, Mechanic) albo jako <b>relację</b> między wymaganiami a możliwościami człowieka. Najważniejsze ujęcie relacyjne to <b>model poznawczo-transakcyjny Lazarusa i Folkman</b>: o stresie decyduje <b>ocena poznawcza</b> (pierwotna — „czy to dla mnie groźne?”, wtórna — „co mogę z tym zrobić?”). Druga wielka teoria to <b>teoria zachowania zasobów Hobfolla (COR)</b>: stres pojawia się, gdy grozi nam utrata zasobów, gdy je tracimy albo gdy inwestycja zasobów się nie zwraca; straty bolą bardziej niż zyski cieszą, a straty i zyski tworzą <b>spirale</b>.</div></div>
+
+  <section id="S1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-header-text"><h2>Trzy sposoby definiowania stresu</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧭</span>Bodziec, reakcja czy relacja?<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>W mowie potocznej słowo „stres” znaczy dwie różne rzeczy:</p>
+    <ul>
+      <li>„Miałem dzisiaj dużo <b>stresów</b> w pracy” → stres jako <b>BODZIEC</b> (coś z zewnątrz).</li>
+      <li>„Jestem <b>zestresowany</b>” → stres jako <b>REAKCJA</b> (to, co dzieje się we mnie).</li>
+    </ul>
+    <p>Psychologia dodała trzecie ujęcie — stres jako <b>RELACJA</b> między człowiekiem a otoczeniem.</p>
+    <div class="przeplyw"><b>bodziec</b> → <b>reakcja</b> → <b>relacja</b> (Lazarus i Folkman) → <b>zasoby</b> (Hobfoll)</div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-header-text"><h2>Stres jako bodziec</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">⚡</span>Definicja Janisa<small>Irving Janis; Heszen, 2013</small></div>
+  <div class="tresc">
+    <p><b>Stres psychologiczny</b> (Janis) to <span class="zakryj">„zmiana w otoczeniu, która typowo, tj. u przeciętnego człowieka, wywołuje wysoki stopień napięcia emocjonalnego i przeszkadza w normalnym toku reagowania”</span>.</p>
+    <p class="uwaga">🪤 <b>Wada:</b> niejednoznaczność — co to znaczy „przeciętny człowiek”? To samo zdarzenie dla jednego jest stresujące, dla drugiego nie.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🏷️</span>Stresor<small>Hans Selye</small></div>
+  <div class="tresc">
+    <p>Czynniki wywołujące stres nazywamy <b>stresorami</b> — nazwę tę wprowadził <b>Hans Selye</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📋</span>Lista Stresujących Zdarzeń Życiowych<small>Holmes i Rahe; Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <ul>
+      <li>Obejmuje <b>43 sytuacje</b> — zarówno <b>negatywne</b> (śmierć współmałżonka, rozwód, zwolnienie z pracy), jak i <b>pozytywne</b> (ślub, narodziny dziecka, osiągnięcia osobiste).</li>
+      <li>Każde zdarzenie ma przypisaną <b>wartość punktową</b>, a poziom stresu to <b>suma</b> punktów.</li>
+      <li>Stres = odzwierciedlenie <b>zmian w życiu</b> — liczy się ilość zmian, do których trzeba się przystosować, a nie to, czy są przyjemne.</li>
+    </ul>
+    <p class="uwaga">🪤 <b>Wady koncepcji:</b> ograniczenie do 43 wydarzeń; <b>nieuwzględnienie możliwości kontroli</b> sytuacji; brak jasności niektórych twierdzeń; <b>pominięcie drobnych wydarzeń</b> (codzienne troski, hałas itp.).</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-header-text"><h2>Stres jako reakcja — koncepcje biologiczne</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🐆</span>Walter Cannon<small>Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <p>Stres to <span class="zakryj"><b>zakłócenie homeostazy</b> (równowagi wewnętrznej organizmu)</span>.</p>
+    <p>Cannon opisał reakcję <b>„walcz lub uciekaj”</b> (ang. <i>fight or flight</i>) — organizm mobilizuje się do walki albo ucieczki.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧪</span>Hans Selye: nieswoista reakcja<small>Terelak, 2001; Selye, 1977</small></div>
+  <div class="tresc">
+    <p>Stres to <span class="zakryj">„<b>nieswoista</b> reakcja organizmu na stawiane mu żądania”</span>.</p>
+    <p><b>Nieswoista</b> = taka sama bez względu na rodzaj stresora. Selye pisał, że biznesmen pod presją, kontroler lotów, lekkoatleta walczący o zwycięstwo i mąż patrzący na umierającą żonę — mają zupełnie różne problemy, ale ich organizmy reagują <b>w ten sam sposób</b>, z identycznymi przemianami biochemicznymi.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📍</span>LAS i GAS</div>
+  <div class="tresc">
+    <table>
+      <tr><th>Lokalny Zespół Adaptacyjny (LAS)</th><th>Ogólny Zespół Adaptacyjny (GAS)</th></tr>
+      <tr><td><i>Local Adaptation Syndrome</i> — <b>zmiany specyficzne</b> w miejscu działania stresora (np. w okolicy oparzenia)</td><td><i>General Adaptation Syndrome</i> — <b>zmiany niespecyficzne, uogólnione</b> → to jest <b>istota stresu</b> według Selye’go</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">📉</span>Trzy fazy GAS<small>Terelak, 2001</small></div>
+  <div class="tresc">
+    <ol>
+      <li><b>Reakcja alarmowa</b> (A) — <span class="zakryj">krótki spadek odporności poniżej normy, potem gwałtowna mobilizacja</span>.</li>
+      <li><b>Stadium odporności</b> (B) — <span class="zakryj">odporność utrzymuje się <b>powyżej normalnego poziomu</b>; organizm „trzyma się” mimo działania stresora</span>.</li>
+      <li><b>Stadium wyczerpania</b> (C) — <span class="zakryj">przy długim działaniu stresora zasoby się kończą, odporność <b>spada poniżej normy</b> (choroba, a nawet śmierć)</span>.</li>
+    </ol>
+    <svg viewBox="0 0 420 130" role="img" aria-label="Wykres trzech faz GAS">
+      <line x1="10" y1="70" x2="410" y2="70" stroke="#9ca3af" stroke-dasharray="4 3"/>
+      <text x="408" y="64" font-size="10" text-anchor="end" fill="#6b7280">poziom normalny</text>
+      <polyline points="10,70 40,70 60,95 110,25 260,25 330,115" fill="none" stroke="#dc2626" stroke-width="3"/>
+      <line x1="110" y1="10" x2="110" y2="125" stroke="#9ca3af" stroke-dasharray="2 3"/>
+      <line x1="260" y1="10" x2="260" y2="125" stroke="#9ca3af" stroke-dasharray="2 3"/>
+      <text x="35" y="120" font-size="12" font-weight="700" fill="#7f1d1d">A alarm</text>
+      <text x="150" y="18" font-size="12" font-weight="700" fill="#7f1d1d">B odporność</text>
+      <text x="275" y="125" font-size="12" font-weight="700" fill="#7f1d1d">C wyczerpanie</text>
+    </svg>
+  </div>
+
+  <div class="haslo"><span class="ikona">⚖️</span>Eustres i dystres<small>Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <p>Selye wyróżnił dwa rodzaje stresu:</p>
+    <ul>
+      <li><b>eustres</b> — <span class="zakryj">stres „dobry”, mobilizujący, związany z pozytywnymi wyzwaniami</span>;</li>
+      <li><b>dystres</b> — <span class="zakryj">stres „zły”, szkodliwy, wyczerpujący</span>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">❌</span>Wady koncepcji Selye’go</div>
+  <div class="tresc">
+    <ul>
+      <li><b>niespecyficzność</b> reakcji stresowej (dziś wiadomo, że reakcje różnią się w zależności od stresora);</li>
+      <li><b>automatyczne</b> uruchomienie reakcji GAS (pomija rolę oceny psychologicznej);</li>
+      <li><b>zbyt mała liczba danych empirycznych</b>.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-header-text"><h2>Stres jako reakcja — ujęcie psychologiczne</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">😣</span>David Mechanic<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Stres to <span class="zakryj"><b>reakcja dyskomfortu</b></span> (psychicznego).</p>
+    <p class="uwaga">🪤 <b>Wada definiowania stresu jako reakcji:</b> podobne reakcje mogą być wywołane przez <b>bodźce biologiczne</b> (np. wysiłek fizyczny, gorączka) — więc sama reakcja nie mówi, czy to stres.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-header-text"><h2>Stres jako relacja: wymagania a możliwości</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">⚖️</span>Niezrównoważenie<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Stres jako relacja = <span class="zakryj"><b>niezrównoważenie wymagań i możliwości</b> człowieka</span>.</p>
+    <p><b>Źródła wymagań:</b></p>
+    <ul>
+      <li><b>sytuacja zewnętrzna</b> — np. wymagający szef;</li>
+      <li><b>wewnętrzne standardy</b> — np. „powinnam być lepszym wykładowcą”.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧱</span>Sytuacje trudne<small>Tadeusz Tomaszewski; Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Tomaszewski opisywał stres jako <b>„sytuację trudną”</b>. Pięć rodzajów sytuacji trudnych:</p>
+    <div class="karty">
+      <div class="karta"><h3>deprywacja</h3><p class="przyklad">brak czegoś potrzebnego</p></div>
+      <div class="karta"><h3>przeciążenie</h3><p class="przyklad">zadanie wymaga więcej, niż człowiek może dać</p></div>
+      <div class="karta"><h3>utrudnienie</h3><p class="przyklad">przeszkoda w realizacji zadania</p></div>
+      <div class="karta"><h3>konflikt</h3><p class="przyklad">sprzeczne dążenia lub wymagania</p></div>
+      <div class="karta"><h3>zagrożenie</h3><p class="przyklad">możliwa utrata ważnej wartości</p></div>
+    </div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-header-text"><h2>Model poznawczo-transakcyjny Lazarusa i Folkman</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🔄</span>Definicja stresu<small>Lazarus i Folkman, 1984</small></div>
+  <div class="tresc">
+    <p>Stres to <span class="zakryj">„określona <b>relacja między osobą a otoczeniem</b>, oceniana jako <b>obciążająca lub przekraczająca jej zasoby</b> i zagrażająca jej dobrostanowi”</span>.</p>
+    <p>Kluczowe słowo: <b>oceniana</b> — o tym, czy coś jest stresem, decyduje <b>ocena poznawcza</b> danej osoby.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔍</span>Ocena pierwotna i wtórna<small>Heszen, 2013; Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Ocena pierwotna</th><th>Ocena wtórna</th></tr>
+      <tr><td class="zakryj">„Czy to wydarzenie jest dla mnie <b>stresujące, pozytywne czy bez znaczenia</b>?”</td><td class="zakryj">„Jeśli mnie stresuje — <b>co mogę z tym zrobić</b>?” (ocena własnych możliwości)</td></tr>
+    </table>
+    <p><b>Wynik oceny pierwotnej:</b></p>
+    <ul>
+      <li><b>niemająca znaczenia</b> lub <b>sprzyjająco-pozytywna</b> → brak stresu;</li>
+      <li><b>stresująca</b> — trzy rodzaje oceny stresowej i towarzyszące im emocje:</li>
+    </ul>
+    <table>
+      <tr><th>Ocena stresowa</th><th>Emocje</th><th>Czas</th></tr>
+      <tr><td><b>krzywda / strata</b></td><td>złość, smutek</td><td>już się stało</td></tr>
+      <tr><td><b>zagrożenie</b></td><td>strach, niepokój</td><td>może się stać (strata w przyszłości)</td></tr>
+      <tr><td><b>wyzwanie</b></td><td>gorliwość, podniecenie</td><td>szansa na zysk mimo trudności</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🛠️</span>Radzenie sobie — definicja<small>Lazarus i Folkman, 1984</small></div>
+  <div class="tresc">
+    <p>Radzenie sobie to <span class="zakryj">„stale zmieniające się <b>poznawcze i behawioralne wysiłki</b> mające na celu uporanie się z określonymi zewnętrznymi i wewnętrznymi wymaganiami, ocenianymi przez osobę jako obciążające lub przekraczające jej zasoby”</span>.</p>
+    <table>
+      <tr><th>Skoncentrowane na problemie</th><th>Skoncentrowane na emocjach</th></tr>
+      <tr><td><b>funkcja instrumentalna</b> — <span class="zakryj">zmiana sytuacji, rozwiązanie problemu</span></td><td><b>funkcja regulacyjna</b> — <span class="zakryj">obniżenie przykrych emocji (regulacja dystresu)</span></td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🗺️</span>Schemat procesu<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <div class="przeplyw"><b>wydarzenie</b> → <b>ocena poznawcza</b> → <b>radzenie sobie</b> → <b>wynik wydarzenia</b> → <b>wynik emocjonalny</b></div>
+    <ul>
+      <li>wynik <b>korzystny</b> → <b>emocje pozytywne</b>;</li>
+      <li>wynik <b>niekorzystny</b> → <b>dystres</b> → <b>pętla zwrotna</b>: sytuacja jest oceniana od nowa (ponowna ocena) i proces się powtarza.</li>
+    </ul>
+    <p class="przyklad"><b>Przykład z wykładu:</b> szef mówi „Przygotuj na piątek raport o wynikach waszego oddziału”. Jedna osoba oceni to jako <b>zagrożenie</b> (strach przed oceną słabych wyników), inna jako <b>wyzwanie</b> (szansa, by się wykazać). Radzenie sobie <b>na problemie</b> — plan pracy, zebranie danych, prośba o pomoc kolegi; <b>na emocjach</b> — rozmowa z bliską osobą, uspokajanie się, przeformułowanie („to tylko raport”).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">👥</span>Społeczny aspekt radzenia sobie<small>Folkman i Moskowitz, 2004</small></div>
+  <div class="tresc">
+    <p>Radzenie sobie nie jest wyłącznie indywidualne — odbywa się też <b>wśród innych ludzi i z ich pomocą</b> (wsparcie, wspólne radzenie sobie).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">❌</span>Wady koncepcji</div>
+  <div class="tresc">
+    <ul>
+      <li><b>trudności w określeniu, co jest stresem</b> (wszystko zależy od oceny);</li>
+      <li><b>pierwotność i nadrzędność oceny poznawczej</b> wobec emocji (a emocje mogą pojawić się wcześniej niż ocena);</li>
+      <li><b>ocena poznawcza jako wyznacznik</b> przebiegu radzenia sobie.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-header-text"><h2>Teoria zachowania zasobów Hobfolla (COR): czym są zasoby</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">💎</span>Zasoby — definicja<small>Hobfoll, 1998/2006</small></div>
+  <div class="tresc">
+    <p><b>Teoria zachowania zasobów</b> (ang. <i>Conservation of Resources Theory</i>, <b>COR</b>) — Stevan Hobfoll.</p>
+    <p><b>Zasoby</b> to <span class="zakryj">„przedmioty, warunki, cechy osobowości i pokłady energii, które albo są cenione same w sobie jako potrzebne do przetrwania (bezpośrednio lub pośrednio), albo służą do zdobycia owych zasobów umożliwiających przetrwanie”</span>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">1️⃣</span>Podział I: wewnętrzne / zewnętrzne</div>
+  <div class="tresc">
+    <ul>
+      <li><b>wewnętrzne</b> — poczucie własnej wartości, kompetencje zawodowe, optymizm, poczucie kompetencji;</li>
+      <li><b>zewnętrzne</b> — wsparcie społeczne, zatrudnienie, status ekonomiczny.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">2️⃣</span>Podział II: wg znaczenia dla przetrwania</div>
+  <div class="tresc">
+    <table>
+      <tr><th>Rodzaj</th><th>Co to jest</th><th>Przykłady</th></tr>
+      <tr><td><b>pierwotne</b></td><td class="zakryj">bezpośredni związek z przetrwaniem</td><td>pożywienie, ubranie, schronienie</td></tr>
+      <tr><td><b>wtórne</b></td><td class="zakryj">pomagają zdobyć zasoby pierwotne</td><td>wsparcie społeczne, przynależność do grupy, nadzieja, optymizm</td></tr>
+      <tr><td><b>trzeciego rzędu</b></td><td class="zakryj">symbolicznie związane z pierwotnymi lub wtórnymi</td><td>oznaki statusu, miejsce pracy, warunki społeczne zwiększające dostęp do zasobów wtórnych</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">3️⃣</span>Podział III: klasyfikacja strukturalna<small>najczęściej pytany</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Rodzaj</th><th>Co to jest</th><th>Przykłady</th></tr>
+      <tr><td><b>materialne</b></td><td class="zakryj">obiekty fizyczne</td><td>dom, samochód, biżuteria</td></tr>
+      <tr><td><b>osobiste</b></td><td class="zakryj">umiejętności i cechy osobowości</td><td>optymizm, kompetencje</td></tr>
+      <tr><td><b>stanu (warunki)</b></td><td class="zakryj">od nich zależy dostęp do innych zasobów</td><td>zdrowie, <b>stała praca</b>, małżeństwo</td></tr>
+      <tr><td><b>energii</b></td><td class="zakryj">można je wymienić na zasoby z innych kategorii</td><td>pieniądze, czas, wiedza</td></tr>
+    </table>
+    <p class="uwaga">🪤 <b>Stała praca</b> to zasób <b>stanu</b> (warunek), a nie materialny. <b>Pieniądze, czas i wiedza</b> to zasoby <b>energii</b> (da się je „wymienić”).</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div class="section-header-text"><h2>Teoria COR: kiedy pojawia się stres, reguły i spirale</h2><div class="src-tag">Wykład 1 · <span>Czym jest stres? Bodziec, reakcja, relacja, zasoby</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🎯</span>Główne założenie<small>Hobfoll, 1998/2006</small></div>
+  <div class="tresc">
+    <p class="duze">„Ludzie dążą do uzyskania, utrzymania i ochrony tego, co jest dla nich cenne”.</p>
+    <p><b>Stres pojawia się, kiedy:</b></p>
+    <table>
+      <tr><th>Sytuacja</th><th>Przykład (stała praca = zasób stanu)</th></tr>
+      <tr><td><b>zagrożenie utratą</b> zasobów</td><td>zwolnienia w firmie</td></tr>
+      <tr><td><b>faktyczna utrata</b> zasobów</td><td>zwolnienie z pracy</td></tr>
+      <tr><td><b>zainwestowanie zasobów nie przynosi oczekiwanego zysku</b></td><td>zbyt niska pensja mimo wysiłku</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">📏</span>Dwie reguły COR</div>
+  <div class="tresc">
+    <ol>
+      <li><span class="zakryj"><b>Utrata zasobów jest niewspółmiernie bardziej wyrazista od zysku</b> (strata „waży” więcej niż zysk tej samej wielkości)</span>.</li>
+      <li><span class="zakryj">Ludzie <b>muszą inwestować zasoby</b>, by zapobiegać ich utracie, rekompensować straty i zyskiwać nowe zasoby</span>.</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">🌀</span>Cztery implikacje</div>
+  <div class="tresc">
+    <ol>
+      <li><b>Więcej zasobów = mniejsza podatność.</b> <span class="zakryj">Osoby z większymi zasobami są mniej narażone na ich utratę i mają większe możliwości osiągania zysku (i odwrotnie)</span>.</li>
+      <li><b>SPIRALA STRAT.</b> <span class="zakryj">Niedostatek zasobów nie tylko powoduje wzrost straty, ale sprawia też, że <b>strata początkowa pociąga za sobą kolejne</b></span>.</li>
+      <li><b>SPIRALA ZYSKÓW.</b> <span class="zakryj">Ludzie posiadający zasoby są bardziej zdolni do osiągania zysków, a <b>zysk początkowy pociąga za sobą dalsze zyski</b></span>.</li>
+      <li><b>Postawa defensywna.</b> <span class="zakryj">Ci, którym brakuje zasobów, są skłonni <b>przyjmować postawę defensywną i strzec tego, co mają</b> (nie ryzykują inwestycji)</span>.</li>
+    </ol>
+    <p class="uwaga">🪤 Spirale strat są według Hobfolla <b>szybsze i silniejsze</b> niż spirale zysków — to wynika z reguły 1 (strata jest bardziej wyrazista).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">👩‍🎓</span>Kasia i Łucja<small>przykład z wykładu</small></div>
+  <div class="tresc">
+    <p>Dwie studentki psychologii. Na zdjęciach <b>Kasia</b> spaceruje spokojnie po parku (ma czas i pieniądze — <b>więcej zasobów</b>), a <b>Łucja</b> dorabia jako kelnerka (brakuje jej czasu i pieniędzy — <b>mniej zasobów</b>). Zadanie: przypisać ich zasoby do czterech kategorii Hobfolla, a potem przewidzieć, jak zachowają się w czterech sytuacjach:</p>
+    <table>
+      <tr><th>Sytuacja</th><th>Implikacja</th></tr>
+      <tr><td>Zbliża się trudny egzamin ze statystyki; oblanie obniży szansę na stypendium (800 zł/mies.)</td><td><b>1</b> — Łucji grozi większa strata (mniej czasu na naukę, stypendium jest jej bardziej potrzebne); Kasia jest mniej podatna</td></tr>
+      <tr><td>Obie nie zdały egzaminu</td><td><b>2 — spirala strat</b>: u Łucji strata pociąga kolejne (np. utrata stypendium → konieczność pracy → mniej czasu na naukę)</td></tr>
+      <tr><td>Koleżanka namawia na kurs trenerski za 12 000 zł (potem wspólna firma)</td><td><b>3 — spirala zysków</b>: zainwestować może Kasia, która ma zasoby, i zyskuje dalej</td></tr>
+      <tr><td>Szansa na <b>darmowy</b> staż w korporacji, po którym może być etat w HR</td><td><b>4 — postawa defensywna</b>: Łucja może odmówić, bo nie stać jej na rezygnację z płatnej pracy</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔁</span>COR jako proces<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Schemat procesu: <b>przewlekłe i nagłe straty</b> → adaptacja <b>skuteczna</b> (prowadzi do <b>wtórnych zysków</b>) albo <b>nieskuteczna</b> (prowadzi do <b>wtórnych strat</b>). Kluczowe jest <b>inwestowanie zasobów</b> z <b>puli zasobów</b>, zależnej od <b>szerszych warunków życiowych</b>; możliwa jest też <b>strategia oparta na antycypowanych zyskach</b>. Wtórne straty i zyski zwrotnie zmieniają pulę zasobów — stąd spirale.</p>
+  </div>
+</div>
+    </div>
+  </section>
+  <div class="summary-box"><h4>Podsumowanie — Wykład 1 · Czym jest stres? Bodziec, reakcja, relacja, zasoby</h4><ul><li>Stres jako bodziec (Janis, Holmes i Rahe — 43 zdarzenia), jako reakcja (Cannon — homeostaza; Selye — nieswoista reakcja, GAS: alarm → odporność → wyczerpanie; Mechanic — dyskomfort) i jako relacja (wymagania vs możliwości; Tomaszewski — 5 sytuacji trudnych).</li><li>Lazarus i Folkman: stres = relacja oceniana jako obciążająca lub przekraczająca zasoby; ocena pierwotna (krzywda/strata, zagrożenie, wyzwanie) i wtórna (co mogę zrobić); radzenie sobie na problemie (instrumentalne) i na emocjach (regulacyjne).</li><li>Hobfoll (COR): zasoby materialne, osobiste, stanu i energii; stres = zagrożenie utratą, utrata lub brak zwrotu z inwestycji; strata bardziej wyrazista niż zysk; spirale strat i zysków; ubodzy w zasoby przyjmują postawę defensywną.</li></ul></div>
+
+  <!-- ══════════ WYKŁAD 2 · WSPARCIE, RADZENIE SOBIE I OBJAWY STRESU ══════════ -->
+  <div class="group-divider" id="W2">
+    <span class="group-divider-label gdl-core">🛟 Wykład 2 · Wsparcie, radzenie sobie i objawy stresu</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="callout exam"><span class="ci">⚡</span><div><strong>W skrócie:</strong> <b>Model deterioracji wsparcia społecznego</b> (Kaniasty i Norris) to teoria COR zastosowana do wsparcia: po katastrofie najpierw mobilizuje się pomoc, ale potem <b>spostrzegane wsparcie się kurczy</b>, a to podnosi dystres. Radzenie sobie ze stresem można ujmować jako <b>proces</b> (co robię w tej konkretnej sytuacji — Lazarus i Folkman), <b>strategię</b> (konkretny sposób — Lazarus, Moos, WCQ, SACS) albo <b>styl</b> (stała skłonność — Endler i Parker: zadanie, emocje, unikanie; CISS). Współcześnie doszło radzenie sobie przez <b>unikanie</b>, <b>grupowe</b>, <b>duchowe</b> i <b>proaktywne</b>, a Folkman pokazała rolę <b>pozytywnych emocji</b>. Objawy stresu dzielimy na pięć płaszczyzn (Litzke i Schuh), a biologicznie stres to praca osi <b>HPA (kortyzol)</b> i <b>SAM (adrenalina)</b>.</div></div>
+
+  <section id="S9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div class="section-header-text"><h2>Model deterioracji wsparcia społecznego</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🤝</span>Skąd ten model<small>Kaniasty i Norris; Hobfoll, 1998/2006</small></div>
+  <div class="tresc">
+    <p><b>Krzysztof Kaniasty i Fran Norris</b> — model deterioracji (pogarszania się) wsparcia społecznego. To <b>zastosowanie teorii zachowania zasobów (COR)</b> do badań nad wsparciem społecznym: wsparcie jest zasobem, który w obliczu stresu też można stracić.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧰</span>Cztery rodzaje wsparcia<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Rodzaj</th><th>Na czym polega</th><th>Przykład w pracy</th></tr>
+      <tr><td><b>instrumentalne</b></td><td class="zakryj">konkretna pomoc, działanie, rzeczy, pieniądze</td><td>kolega przejmuje część zadań</td></tr>
+      <tr><td><b>informacyjne</b></td><td class="zakryj">rady, wskazówki, wiedza</td><td>przełożony podpowiada, jak rozwiązać problem</td></tr>
+      <tr><td><b>emocjonalne</b></td><td class="zakryj">troska, zrozumienie, otucha</td><td>ktoś wysłucha po trudnym dniu</td></tr>
+      <tr><td><b>oceniające</b></td><td class="zakryj">informacja zwrotna, potwierdzenie wartości, porównanie</td><td>„dobrze to zrobiłeś, tak się postępuje”</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔀</span>Otrzymywane vs spostrzegane<small>Smoktunowicz, Cieślak, Żukowska, 2013</small></div>
+  <div class="tresc">
+    <ul>
+      <li><b>Otrzymywane</b> wsparcie — <span class="zakryj">„dotyczy różnych form pomocy, które <b>miały miejsce w przeszłości</b>”</span>.</li>
+      <li><b>Spostrzegane</b> wsparcie — <span class="zakryj">„odnosi się do <b>aktualnych przekonań</b> dotyczących dostępności różnych form pomocy”</span>.</li>
+    </ul>
+    <p><b>Dlaczego otrzymywane wsparcie nie zawsze pomaga?</b></p>
+    <ol>
+      <li>Jego <b>forma jest nieadekwatna</b> do naszych potrzeb (chcę wysłuchania, a dostaję rady).</li>
+      <li><b>Źródło wsparcia jest niewłaściwe</b> (pomoc od niewłaściwej osoby).</li>
+      <li>Stwarza <b>zagrożenie dla poczucia własnej wartości</b> („skoro mi pomagają, to sam nie daję rady”).</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">🌪️</span>Schemat modelu<small>Hobfoll, 1998/2006</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Ścieżka</th><th>Znak</th><th>Co znaczy</th></tr>
+      <tr><td>zasięg katastrofy → dystres</td><td><b>+</b></td><td><b>bezpośredni wpływ</b>: im większa katastrofa, tym większy dystres</td></tr>
+      <tr><td>zasięg katastrofy → wsparcie otrzymywane</td><td><b>+</b></td><td><b>mobilizacja wsparcia</b>: na początku ludzie ruszają z pomocą</td></tr>
+      <tr><td>wsparcie otrzymywane → wsparcie spostrzegane</td><td><b>+</b></td><td><b>opiekuńcza pomoc</b> buduje przekonanie, że można liczyć na innych</td></tr>
+      <tr><td>wsparcie otrzymywane → dystres</td><td><b>−</b></td><td>otrzymana pomoc obniża dystres</td></tr>
+      <tr><td>zasięg katastrofy → wsparcie spostrzegane</td><td><b>−</b></td><td><b>DETERIORACJA</b>: katastrofa dotyka też pomagających, sieci wsparcia się wyczerpują → spada przekonanie, że pomoc jest dostępna</td></tr>
+      <tr><td>wsparcie spostrzegane → dystres</td><td><b>−</b></td><td><b>oceniana opiekuńczość</b> chroni przed dystresem</td></tr>
+    </table>
+    <p class="uwaga">🪤 Sedno modelu: po katastrofie wsparcie najpierw <b>rośnie</b> (mobilizacja), ale z czasem <b>spostrzegane wsparcie się pogarsza</b> — i ten spadek dokłada się do dystresu.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div class="section-header-text"><h2>Trzy ujęcia radzenia sobie: proces, strategia, styl</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧩</span>Proces · strategia · styl<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Ujęcie</th><th>Definicja</th></tr>
+      <tr><td><b>Proces</b></td><td class="zakryj"><b>całość aktywności</b> podejmowanej przez człowieka w danej sytuacji stresowej</td></tr>
+      <tr><td><b>Strategia</b></td><td class="zakryj"><b>sposób</b> radzenia sobie ze stresem</td></tr>
+      <tr><td><b>Styl</b></td><td class="zakryj">indywidualna <b>tendencja czy dyspozycja</b> do radzenia sobie w określony sposób</td></tr>
+    </table>
+    <p class="przyklad">Słownik Języka Polskiego: strategia to „sztuka dowodzenia armią” oraz „teoria i sztuka osiągania generalnych celów długofalowych” — w psychologii stresu: wybrany sposób działania.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S11">
+    <div class="section-header">
+      <div class="section-num">11</div>
+      <div class="section-header-text"><h2>Radzenie sobie jako proces (Lazarus i Folkman)</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🔗</span>Dwie funkcje — cztery relacje<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Radzenie sobie pełni <b>funkcję instrumentalną</b> (na problemie) i <b>regulacyjną</b> (na emocjach). Mogą się one ze sobą wiązać na cztery sposoby:</p>
+    <ol>
+      <li><b>Jedna strategia spełnia równocześnie obie funkcje</b> <span class="przyklad">(np. plan nauki rozwiązuje problem i uspokaja)</span>.</li>
+      <li><b>Strategia spełnia jedną funkcję, ale jest antagonistyczna wobec drugiej</b> — utrudnia ją lub uniemożliwia <span class="przyklad">(np. picie alkoholu uspokaja, ale przeszkadza w rozwiązaniu problemu)</span>.</li>
+      <li><b>Strategia skutecznie spełnia jedną funkcję, bez skutków dla drugiej.</b></li>
+      <li><b>Naprzemienna realizacja obu funkcji</b> — koncentracja na jednej doraźnie pogarsza drugą, ale umożliwia powrót do niej później; to <b>układ wzajemnego wspomagania</b> <span class="przyklad">(np. przerwa na odpoczynek, potem powrót do pracy)</span>.</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">⛓️</span>Łańcuch strategii</div>
+  <div class="tresc">
+    <p>Proces radzenia sobie według Lazarusa i Folkman to <b>łańcuch strategii</b> — kolejne strategie następują po sobie (S8 → S3 → S5 → S25 …), zmieniają się wraz z przebiegiem sytuacji.</p>
+    <p><b>Fazy sytuacji egzaminu:</b></p>
+    <div class="przeplyw"><b>okres przygotowań</b> → <b>zdawanie egzaminu</b> → <b>oczekiwanie na wyniki</b> → <b>aktywność po ich ogłoszeniu</b></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">📊</span>Wnioski z badań nad procesem<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <ul>
+      <li>W każdej konfrontacji stresowej ludzie używają <b>różnorodnych strategii</b> — większości głównych rodzajów.</li>
+      <li><b>Niektóre strategie są bardziej stałe</b> niż inne.</li>
+      <li>W obrębie tej samej sytuacji radzenie sobie <b>zmienia się w miarę jej trwania</b> (inne w różnych fazach).</li>
+      <li>Radzenie sobie zależy od <b>oceny wtórnej</b> — czy można coś zrobić, aby zmienić sytuację.</li>
+      <li>W danym typie sytuacji <b>kobiety i mężczyźni</b> przejawiają <b>bardzo podobny wzór</b> radzenia sobie.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S12">
+    <div class="section-header">
+      <div class="section-num">12</div>
+      <div class="section-header-text"><h2>Radzenie sobie jako strategia</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">4️⃣</span>Cztery strategie Lazarusa<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <ol>
+      <li><b>Poszukiwanie informacji</b> <span class="przyklad">— pacjent szuka informacji o swojej chorobie</span>.</li>
+      <li><b>Bezpośrednie działanie.</b></li>
+      <li><b>Powstrzymywanie się od działania</b> <span class="przyklad">— np. nie sięgam po papierosa w stresie, nie rzucam kąśliwych uwag, które nie pomogą w rozwiązaniu konfliktu</span>.</li>
+      <li><b>Metody intrapsychiczne</b> — <span class="zakryj">aktywność poznawcza służąca regulowaniu emocji</span>.</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">🗂️</span>Klasyfikacja Moosa<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Dwa wymiary: <b>ukierunkowanie</b> (na problem / na emocje) × <b>modalność</b> (poznawcza / behawioralna).</p>
+    <div class="tab-wrap"><table>
+      <tr><th>Ukierunkowanie</th><th>Poznawcze</th><th>Behawioralne</th></tr>
+      <tr><td><b>Problem</b></td><td><b>Poznawcze zbliżanie się:</b> analiza logiczna (myślenie o sposobach rozwiązania), pozytywne przewartościowanie („jest mi lepiej niż innym”)</td><td><b>Behawioralne zbliżanie się:</b> poszukiwanie przewodnictwa i wsparcia (rozmowa z przyjacielem), działanie ukierunkowane na rozwiązanie (plan i jego realizacja)</td></tr>
+      <tr><td><b>Emocje</b></td><td><b>Poznawcze unikanie:</b> próba zapomnienia o sprawie, rezygnująca akceptacja („już nigdy nie będzie jak przedtem”)</td><td><b>Behawioralne unikanie:</b> poszukiwanie alternatywnych wzmocnień (nowa aktywność), rozładowanie emocji (wrzeszczenie, wykrzykiwanie)</td></tr>
+    </table></div>
+    <p class="uwaga">🪤 U Moosa <b>pozytywne przewartościowanie</b> należy do <b>poznawczego zbliżania się</b> (ukierunkowanie na problem), a nie do unikania.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📝</span>WCQ — 8 strategii<small>Folkman i in., 1986</small></div>
+  <div class="tresc">
+    <p><b>Kwestionariusz Sposobów Radzenia Sobie</b> (<i>Ways of Coping Questionnaire</i>, WCQ):</p>
+    <ol>
+      <li><b>konfrontacyjne</b> radzenie sobie („walczyłem o to, czego chciałem”)</li>
+      <li><b>dystansowanie się</b> („starałem się zapomnieć o całej sprawie”)</li>
+      <li><b>samokontrola</b> („zachowałem uczucia dla siebie”)</li>
+      <li><b>poszukiwanie wsparcia społecznego</b> („przyjmowałem współczucie innych”)</li>
+      <li><b>przyjmowanie odpowiedzialności</b> („krytykowałem i pouczałem siebie”)</li>
+      <li><b>ucieczka-unikanie</b> („miałem nadzieję, że zdarzy się cud”)</li>
+      <li><b>planowe rozwiązywanie problemu</b> („zrobiłem plan działania i zgodnie z nim postępowałem”)</li>
+      <li><b>pozytywne przewartościowanie</b> („odkryłem na nowo, co w życiu jest ważne”)</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">♟️</span>SACS — 9 podskal<small>Hobfoll i in., 1994</small></div>
+  <div class="tresc">
+    <p><b>Strategiczne Podejście do Skali Radzenia Sobie</b> (SACS) — Hobfoll dodaje wymiar <b>społeczny</b> radzenia sobie:</p>
+    <div class="tab-wrap"><table>
+      <tr><th>Podskala</th><th>Przykład</th></tr>
+      <tr><td>działanie <b>asertywne</b></td><td>„bądź silny i stanowczy, ale nie krzywdź innych”</td></tr>
+      <tr><td><b>unikanie</b></td><td>„unikaj problemu, sprawy często same się rozwiązują”</td></tr>
+      <tr><td>poszukiwanie <b>wsparcia społecznego</b></td><td>„skonsultuj plan z przyjaciółmi lub rodziną”</td></tr>
+      <tr><td>działania <b>ostrożne</b></td><td>„poruszaj się ostrożnie, nie wiadomo, jakie są zamiary innych”</td></tr>
+      <tr><td><b>współpraca społeczna</b></td><td>„sprzymierz się z innymi, by wspólnie uporać się z sytuacją”</td></tr>
+      <tr><td>działanie <b>instynktowne</b></td><td>„idź za pierwszym impulsem”</td></tr>
+      <tr><td>działanie <b>agresywne</b></td><td>„chwytaj byka za rogi”</td></tr>
+      <tr><td>działanie <b>antyspołeczne</b></td><td>„dbaj o własny interes, nawet po trupach”</td></tr>
+      <tr><td>działanie <b>„nie wprost”</b></td><td>„przejmij kontrolę tak, by inni myśleli, że to oni pociągają za sznurki”</td></tr>
+    </table></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S13">
+    <div class="section-header">
+      <div class="section-num">13</div>
+      <div class="section-header-text"><h2>Nowe formy radzenia sobie</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🆕</span>Ujęcia współczesne<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <ul>
+      <li>Do podziału Lazarusa i Folkman (problem / emocje) dodano radzenie sobie <b>skoncentrowane na unikaniu</b>.</li>
+      <li>Dwie formy unikania (Endler i Parker, 1994): <b>podjęcie się innego zadania</b> oraz <b>angażowanie się w kontakty społeczne</b>.</li>
+      <li>Zwrócenie uwagi na <b>grupowe</b> radzenie sobie.</li>
+      <li><b>Duchowe</b> radzenie sobie jako odrębna forma (Folkman i Moskowitz, 2004).</li>
+      <li><b>Proaktywne</b> radzenie sobie — aktywność ukierunkowana na <b>przyszłe</b> źródła stresu.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">🙏</span>Duchowe radzenie sobie<small>Ogińska-Bulik, 2009</small></div>
+  <div class="tresc">
+    <p>Osoba <span class="zakryj">traktuje <b>Boga lub inną Siłę Wyższą jako źródło wsparcia</b> w przezwyciężaniu sytuacji stresowej, co zwiększa motywację do działania, daje siłę do walki z chorobą i podtrzymuje nadzieję</span>.</p>
+    <p class="uwaga">🪤 <b>Kiedy może szkodzić?</b> Gdy zastępuje działanie, które jest możliwe i potrzebne (np. rezygnacja z leczenia: „wszystko w rękach Boga”), albo gdy trudność odbierana jest jako kara.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔮</span>Proaktywne radzenie sobie<small>Aspinwall i Taylor, 1997</small></div>
+  <div class="tresc">
+    <p><span class="zakryj">„<b>Wysiłki podejmowane z wyprzedzeniem</b> czasowym w stosunku do mogącego nastąpić wydarzenia stresowego, aby mu <b>zapobiec lub zmienić jego formę</b> jeszcze przed wystąpieniem”</span>.</p>
+    <p class="przyklad"><b>Przykład:</b> nie mam partnera na wesele → możliwe, że nie będę się dobrze bawić → szukam odpowiedniej osoby wcześniej.</p>
+    <p>Model jest wyraźnie <b>inspirowany teorią zachowania zasobów Hobfolla</b> — ludzie są stale zaangażowani w <b>gromadzenie zasobów</b> na przyszłość.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S14">
+    <div class="section-header">
+      <div class="section-num">14</div>
+      <div class="section-header-text"><h2>Radzenie sobie jako styl</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧬</span>Definicja stylu<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p><b>Styl radzenia sobie</b> (<i>coping style</i>) — <span class="zakryj">„specyficzna <b>dyspozycja</b> warunkująca zachowanie się w sytuacjach stresowych i różnice między ludźmi dotyczące tego obszaru zachowania”</span>.</p>
+    <p><b>Ujęcie operacyjne:</b> <span class="zakryj">styl to posiadany przez jednostkę, charakterystyczny dla niej <b>repertuar strategii</b> radzenia sobie</span>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🌱</span>Skąd się bierze styl</div>
+  <div class="tresc">
+    <ul>
+      <li>Styl <b>rozwija się w toku życia</b> — strategie <b>nie są wrodzone, lecz nabyte</b>; repertuar powstaje zgodnie z ogólnymi zasadami <b>uczenia się</b>.</li>
+      <li><b>Uwaga!</b> Podłożem tego uczenia się są <b>czynniki wrodzone</b>, np. temperamentalnie uwarunkowana <b>potrzeba stymulacji</b>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">👤×🌍</span>Styl a proces</div>
+  <div class="tresc">
+    <p>Styl to <b>dyspozycja</b> — w konkretnym procesie radzenia sobie bierze udział <b>tylko część</b> strategii z repertuaru. Które? To zależy od:</p>
+    <ul>
+      <li><b>wymagań sytuacji stresowej</b>,</li>
+      <li><b>możliwości wynikających ze stylu</b>.</li>
+    </ul>
+    <p class="duze">To stałość wzorców OSOBA × SYTUACJA.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🎛️</span>Trzy style Endlera i Parkera<small>CISS</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Styl</th><th>Skąd</th></tr>
+      <tr><td><b>skoncentrowany na zadaniu</b></td><td rowspan="2">odpowiadają funkcjom radzenia sobie z modelu Lazarusa i Folkman</td></tr>
+      <tr><td><b>skoncentrowany na emocjach</b></td></tr>
+      <tr><td><b>skoncentrowany na unikaniu</b>, w dwóch formach:<br>• unikanie <b>zorientowane na zadanie</b> (angażowanie się w czynności zastępcze)<br>• unikanie <b>zorientowane na osobę/emocje</b> (poszukiwanie kontaktów towarzyskich)</td><td>nowa kategoria Endlera i Parkera</td></tr>
+    </table>
+    <p>Pomiar: <b>Kwestionariusz Radzenia Sobie w Sytuacjach Stresowych CISS</b> (polska adaptacja: Strelau, Jaworowska, Wrześniewski, Szczepaniak, 2005).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔬</span>Eksperyment Miller i Mangana<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <div class="badanie">
+      <p><b>Kto i co:</b> Miller i Mangan badali dwie grupy osób przed stresującym zabiegiem medycznym: <b>grupa I</b> (styl <b>poszukiwania informacji</b>, n = 20) i <b>grupa U</b> (styl <b>unikania informacji</b>, n = 20). W każdej grupie połowa (n = 10) dostała informacje <b>dokładne</b>, a połowa <b>skąpe</b>.</p>
+      <p><b>Wynik:</b> skuteczność radzenia sobie była <b>wyższa, gdy informacja pasowała do stylu</b>:</p>
+      <table>
+        <tr><th>Grupa</th><th>Dokładne informacje</th><th>Skąpe informacje</th></tr>
+        <tr><td>I — poszukujący informacji</td><td><b>+</b> (wyższa skuteczność)</td><td><b>−</b></td></tr>
+        <tr><td>U — unikający informacji</td><td><b>−</b></td><td><b>+</b> (wyższa skuteczność)</td></tr>
+      </table>
+      <p><b>Wniosek:</b> nie ma jednego „najlepszego” sposobu informowania — liczy się <b>dopasowanie do stylu</b> osoby.</p>
+    </div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S15">
+    <div class="section-header">
+      <div class="section-num">15</div>
+      <div class="section-header-text"><h2>Pozytywne emocje w radzeniu sobie ze stresem</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🌤️</span>Dlaczego badano głównie negatywne?<small>Gruszczyńska, 2007</small></div>
+  <div class="tresc">
+    <ul>
+      <li>silny <b>wpływ emocji negatywnych</b> na funkcjonowanie;</li>
+      <li>silne <b>skojarzenie stresu z nieprzyjemnymi doznaniami</b>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">☯️</span>Emocje współwystępują<small>Folkman</small></div>
+  <div class="tresc">
+    <div class="badanie">
+      <p><b>Folkman</b> postuluje, że w stresie <b>emocje pozytywne i negatywne współwystępują</b>.</p>
+      <p><b>Badanie:</b> partnerzy mężczyzn chorujących na AIDS. Poziom depresji był wyraźnie <b>podwyższony</b> w trakcie opieki i utrzymywał się <b>do trzech lat po śmierci partnera</b> — a mimo to (poza czasem bezpośrednio przed i po śmierci) badani raportowali <b>nastrój pozytywny co najmniej tak samo często jak negatywny</b>.</p>
+    </div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🌈</span>Teoria „poszerzaj i buduj”<small>Fredrickson</small></div>
+  <div class="tresc">
+    <ul>
+      <li><b>Hipoteza rozszerzania</b> — <span class="zakryj">pozytywne emocje <b>rozszerzają repertuar myśli i zachowań</b></span>.</li>
+      <li><b>Hipoteza budowania</b> — <span class="zakryj">pozytywne emocje <b>budują i wzmacniają zasoby</b> jednostki</span>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">✨</span>Trzy sposoby generowania pozytywnych emocji<small>Folkman</small></div>
+  <div class="tresc">
+    <ol>
+      <li><b>pozytywne przewartościowanie</b> <span class="przyklad">(dostrzeżenie dobrych stron sytuacji)</span>;</li>
+      <li><b>radzenie sobie skoncentrowane na kontrolowalnych aspektach problemu</b> <span class="przyklad">(robię to, na co mam wpływ)</span>;</li>
+      <li><b>kreowanie pozytywnych wydarzeń</b> <span class="przyklad">(celowe stworzenie miłej chwili, np. spotkanie z przyjaciółmi)</span>.</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">🗺️</span>Model rozszerzony przez Folkman<small>Gruszczyńska, 2007</small></div>
+  <div class="tresc">
+    <p>Klasyczny model (ocena → radzenie sobie → wynik) Folkman uzupełniła o drugą ścieżkę po <b>niekorzystnym wyniku</b>:</p>
+    <div class="przeplyw"><b>wynik niekorzystny / dystres</b> → <b>radzenie sobie skoncentrowane na znaczeniu</b> → <b>emocje pozytywne</b> → <b>przywracanie zasobów</b> + <b>podtrzymywanie procesu radzenia</b></div>
+    <p>Emocje pozytywne wracają do <b>oceny poznawczej</b> i do <b>radzenia sobie</b> — pozwalają wytrwać w trudnej, przewlekłej sytuacji.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S16">
+    <div class="section-header">
+      <div class="section-num">16</div>
+      <div class="section-header-text"><h2>Efektywność radzenia sobie</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">✅</span>Trzy znaczenia<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Efektywność można oceniać na poziomie <b>procesu</b>, <b>strategii</b> i <b>stylu</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧩</span>Efektywność procesu: dobroć dopasowania<small>Folkman</small></div>
+  <div class="tresc">
+    <p>Folkman <b>krytykuje ocenianie wyniku</b>, ponieważ:</p>
+    <ul>
+      <li><b>trudno jednoznacznie ocenić wynik</b>;</li>
+      <li>są sytuacje <b>nierozwiązywalne</b> — nie wolno wtedy umniejszać wysiłków osoby, która próbuje sobie radzić w skrajnie trudnych warunkach.</li>
+    </ul>
+    <p>Proponuje ocenę samego procesu: <b>model dobroci dopasowania</b> (<i>goodness of fit</i>) — <span class="zakryj">radzenie sobie jest efektywne, gdy strategie <b>pasują do wymagań sytuacji</b> (np. na problemie, gdy sytuację da się zmienić; na emocjach, gdy się nie da)</span>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">❓</span>Efektywność stylu</div>
+  <div class="tresc">
+    <p>Wyniki badań <b>nie rozstrzygają jednoznacznie</b>, że styl z <b>bogactwem strategii</b> ma przewagę nad innymi. <b>Konieczne są dalsze badania.</b></p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S17">
+    <div class="section-header">
+      <div class="section-num">17</div>
+      <div class="section-header-text"><h2>Jak badamy stres? Kwestionariusze</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">📏</span>Wydarzenia stresowe<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Podejście obiektywne</th><th>Podejście subiektywne</th></tr>
+      <tr><td>• Kwestionariusz Zmian Życiowych <b>KZŻ</b><br>• Kwestionariusz Samooceny Zysków i Strat</td><td>• Skala Odczuwanego Stresu <b>PSS-10</b><br>• Kwestionariusz Oceny Stresu <b>KOS</b></td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧪</span>Radzenie sobie</div>
+  <div class="tresc">
+    <table>
+      <tr><th>Dyspozycyjne (STYL)</th><th>Sytuacyjne (STRATEGIE)</th></tr>
+      <tr><td>• <b>CISS</b> — Kwestionariusz Radzenia Sobie w Sytuacjach Stresowych<br>• <b>COPE</b> — Wielowymiarowy Inwentarz do Pomiaru Radzenia Sobie ze Stresem<br>• <b>MBSS</b> — Skala Stylu Behawioralnego</td><td>• <b>WCQ</b> — Kwestionariusz Sposobów Radzenia Sobie<br>• <b>PCI</b> — Kwestionariusz Reakcji na Codzienne Wydarzenia<br>• <b>RCOPE</b> — Kwestionariusz Religijnego Radzenia Sobie ze Stresującym Wydarzeniem</td></tr>
+    </table>
+    <p class="uwaga">🪤 <b>CISS</b> mierzy <b>style</b> (Endler i Parker), a <b>WCQ</b> — <b>strategie</b> w konkretnej sytuacji (Folkman i Lazarus).</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S18">
+    <div class="section-header">
+      <div class="section-num">18</div>
+      <div class="section-header-text"><h2>Symptomy i biologia stresu</h2><div class="src-tag">Wykład 2 · <span>Wsparcie, radzenie sobie i objawy stresu</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🖐️</span>Pięć płaszczyzn reakcji<small>Litzke i Schuh, 2007</small></div>
+  <div class="tresc">
+    <ol>
+      <li>akty <b>poznawcze</b></li>
+      <li><b>emocje</b></li>
+      <li>układ <b>wegetatywny i hormonalny</b></li>
+      <li>układ <b>mięśniowy</b></li>
+      <li><b>zachowanie</b></li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧠</span>Sfera poznawcza</div>
+  <div class="tresc">
+    <p>Obniżenie koncentracji i rozproszenie uwagi; gorsze <b>myślenie perspektywiczne</b>; zaburzenia myślenia i złudzenia; <b>mniejsza kreatywność</b>; pogorszenie pamięci krótko- i długotrwałej; nieprzewidywalna szybkość reakcji; <b>więcej błędów</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">😟</span>Emocje</div>
+  <div class="tresc">
+    <p>Nasilenie <b>hipochondrii</b>; osłabienie barier moralnych i emocjonalnych; <b>spadek samooceny</b>; depresja i poczucie bezradności; <b>lęk przed działaniem</b> (zwłaszcza gdy sytuacja to zagrożenie); <b>złość</b>, która może przejść w agresję.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🫀</span>Biologia: HPA i SAM<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>System</th><th>Droga</th><th>Hormon</th></tr>
+      <tr><td><b>HPA</b> (<i>hypothalamic-pituitary-adrenal</i>)</td><td class="zakryj">podwzgórze → przysadka → <b>kora</b> nadnerczy</td><td><b>kortyzol</b></td></tr>
+      <tr><td><b>SAM</b> (<i>sympathetic-adrenal-medullary</i>)</td><td class="zakryj">podwzgórze → układ współczulny → <b>rdzeń</b> nadnerczy</td><td><b>adrenalina</b></td></tr>
+    </table>
+    <p>Sygnały z otoczenia trafiają przez wzgórze do kory czuciowej, <b>ciała migdałowatego</b> i hipokampa, a stamtąd do <b>podwzgórza</b>, które uruchamia oba systemy. Dzięki <b>obu</b> organizm jest gotowy do reakcji <b>„walcz lub uciekaj”</b>.</p>
+    <p class="uwaga">🪤 <b>Kortyzol</b> ← <b>kora</b> nadnerczy (HPA); <b>adrenalina</b> ← <b>rdzeń</b> nadnerczy (SAM).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🏥</span>Układ wegetatywny i hormonalny</div>
+  <div class="tresc">
+    <p>Długotrwały stres → <b>choroby psychosomatyczne</b>: zaburzenia serca i krążenia, <b>nadciśnienie</b>, ryzyko <b>zawału</b>; nieżyt i <b>wrzody</b> żołądka i jelit; zaburzenia snu; chroniczne zmęczenie; zaburzenia hormonalne, cyklu miesiączkowego, spadek produkcji nasienia, zaburzenia seksualne; zmiany skórne; zawroty głowy, problemy z oddychaniem, migrena.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">💪</span>Układ mięśniowy</div>
+  <div class="tresc">
+    <p>Sztywna mimika, bębnienie palcami, drżenie, <b>zgrzytanie zębami</b>, nerwowe machanie nogą, tiki, <b>napięciowy ból głowy</b>, bóle pleców, zaciskanie pięści, grymasy, niespokojna gestykulacja, jąkanie się.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🚶</span>Zachowanie</div>
+  <div class="tresc">
+    <p>Możliwe reakcje na stresory: <b>kontrolowanie</b>, <b>tolerowanie</b>, <b>rezygnacja</b>.</p>
+    <p>Ryzyka: <b>agresja</b>, <b>depresja</b>, <b>utrata kontaktu z rzeczywistością</b>.</p>
+  </div>
+</div>
+    </div>
+  </section>
+  <div class="summary-box"><h4>Podsumowanie — Wykład 2 · Wsparcie, radzenie sobie i objawy stresu</h4><ul><li>Model deterioracji wsparcia (Kaniasty i Norris, oparty na COR): katastrofa mobilizuje wsparcie otrzymywane, ale z czasem osłabia wsparcie spostrzegane, co podnosi dystres; wsparcie bywa instrumentalne, informacyjne, emocjonalne i oceniające.</li><li>Radzenie sobie jako proces (łańcuch strategii, 4 relacje funkcji), strategia (Lazarus — 4 strategie; Moos — problem/emocje × poznawcze/behawioralne; WCQ — 8; SACS — 9) i styl (dyspozycja; Endler i Parker: zadanie, emocje, unikanie; CISS; Miller i Mangan — liczy się dopasowanie informacji do stylu).</li><li>Nowe formy: unikanie, grupowe, duchowe, proaktywne (Aspinwall i Taylor); Folkman — emocje pozytywne współwystępują ze stresem, radzenie sobie skoncentrowane na znaczeniu, model dobroci dopasowania; objawy stresu na 5 płaszczyznach; biologia: HPA → kortyzol, SAM → adrenalina.</li></ul></div>
+
+  <!-- ══════════ WYKŁAD 3 · STRESORY, TRAUMA, STRES W PRACY I WYPALENIE ══════════ -->
+  <div class="group-divider" id="W3">
+    <span class="group-divider-label gdl-core">🔥 Wykład 3 · Stresory, trauma, stres w pracy i wypalenie</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="callout exam"><span class="ci">⚡</span><div><strong>W skrócie:</strong> Stresory dzielimy według <b>czasu</b>, <b>lokalizacji</b>, <b>kontrolowalności</b> i <b>nasilenia</b>; najsilniejsze (traumatyczne) mogą — ale <b>nie muszą</b> — wywołać <b>PTSD</b> (DSM-5: 4 grupy objawów, ponad miesiąc), a próba poradzenia sobie z traumą może dać <b>wzrost potraumatyczny</b> (5 dziedzin). W organizacji stres kosztuje: <b>absencja, prezenteizm, wypadki, fluktuacja</b>; najlepiej działamy przy <b>średnim</b> poziomie stresu (Yerkes–Dodson). Długotrwały stres prowadzi do <b>wypalenia zawodowego</b>: u Maslach to <b>wyczerpanie, cynizm (depersonalizacja) i obniżone poczucie osiągnięć</b> z <b>6 źródłami</b> niedopasowania, u Demerouti — <b>wyczerpanie i brak zaangażowania</b> (OLBI). Wypalenie to problem <b>organizacji</b>, nie tylko człowieka. Przeciwieństwem jest <b>zaangażowanie w pracę</b>: wigor, oddanie, pochłonięcie.</div></div>
+
+  <section id="S19">
+    <div class="section-header">
+      <div class="section-num">19</div>
+      <div class="section-header-text"><h2>Rodzaje stresorów</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">⏱️</span>Kryterium: czas<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <ul>
+      <li><b>ograniczone w czasie</b> — np. stres egzaminacyjny;</li>
+      <li><b>przewlekłe</b> (stres chroniczny) — np. nieuleczalna choroba, nieudane małżeństwo, obciążenie pracą.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">📍</span>Kryterium: lokalizacja</div>
+  <div class="tresc">
+    <ul>
+      <li><b>wewnętrzne</b> — np. określona charakterystyka osobowości, <b>konflikt motywacyjny</b>;</li>
+      <li><b>zewnętrzne</b> — z otoczenia.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">🎮</span>Kryterium: kontrolowalność<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <p>Kontrolowalność bywa <b>obiektywna lub subiektywna</b>; dzieli się też na <b>przewidywalność</b> (dziedzina poznawcza) i <b>kontrolę instrumentalną</b> (dziedzina behawioralna).</p>
+    <div class="tab-wrap"><table>
+      <tr><th>Kryterium</th><th>Poznawcza</th><th>Behawioralna</th></tr>
+      <tr><td><b>Obiektywne</b></td><td>przewidywalność <b>faktyczna</b></td><td>kontrola instrumentalna <b>faktyczna</b>; kontrola instrumentalna <b>potencjalna</b></td></tr>
+      <tr><td><b>Subiektywne</b></td><td>przewidywalność <b>spostrzegana</b> (iluzoryczna)</td><td>spostrzeganie kontroli instrumentalnej (<b>iluzja kontroli</b>)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">📶</span>Kryterium: nasilenie<small>Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Nasilenie</th><th>Przykłady</th></tr>
+      <tr><td><b>słabe</b></td><td><b>codzienne utrapienia</b> — kłótnie w rodzinie, wzrost ceny paliwa</td></tr>
+      <tr><td><b>umiarkowane</b></td><td><b>wydarzenia życiowe</b> — jak na liście Holmesa i Rahe’a</td></tr>
+      <tr><td><b>silne</b></td><td><b>wydarzenia traumatyczne</b> — klęska żywiołowa, zamach, wojna, przemoc → możliwe <b>PTSD</b></td></tr>
+    </table>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S20">
+    <div class="section-header">
+      <div class="section-num">20</div>
+      <div class="section-header-text"><h2>Zespół stresu pourazowego (PTSD)</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">💥</span>Definicja<small>Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <p><b>PTSD</b> (<i>Post-Traumatic Stress Disorder</i>) — <span class="zakryj">„reakcja na doświadczanie sytuacji traumatycznych, z reguły <b>krótkotrwałych</b>, ale wzbudzających <b>silne emocje</b>”</span>.</p>
+    <p class="uwaga">🪤 <b>UWAGA:</b> PTSD <b>MOŻE, ale NIE MUSI</b> pojawić się po stresorze traumatycznym.</p>
+    <p class="przyklad"><b>Historia:</b> <i>shell shock</i> (ang. <i>shell</i> — pocisk artyleryjski) — tak nazywano objawy żołnierzy z okopów I wojny światowej.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📘</span>Kryteria DSM-5</div>
+  <div class="tresc">
+    <p><b>Stresor traumatyczny</b> wg DSM-5: <span class="zakryj"><b>śmierć, zagrożenie śmiercią, poważne zranienie lub przemoc seksualna</b></span>.</p>
+    <p><b>Cztery grupy objawów:</b></p>
+    <ol>
+      <li><b>odtwarzanie</b> zdarzenia (wspomnienia, koszmary, flashbacki);</li>
+      <li><b>unikanie</b>;</li>
+      <li><b>negatywne zmiany w treściach poznawczych i nastroju</b> związane ze zdarzeniem;</li>
+      <li><b>zmiany w pobudzeniu i reaktywności</b>.</li>
+    </ol>
+    <p class="duze">Diagnoza PTSD: objawy muszą trwać ponad miesiąc.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">⚙️</span>Mechanizmy rozwoju</div>
+  <div class="tresc">
+    <p>Dwa mechanizmy rozwoju PTSD: <b>neurologiczny</b> i <b>psychologiczny</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">5️⃣</span>Fazy reakcji potraumatycznej<small>M. Horowitz</small></div>
+  <div class="tresc">
+    <ol>
+      <li><b>faza krzyku</b> — <span class="zakryj">bezpośrednia reakcja na zdarzenie (strach, smutek, wściekłość)</span>;</li>
+      <li><b>faza zaprzeczania</b> — <span class="zakryj">ignorowanie zagrożeń lub strat</span>;</li>
+      <li><b>faza intruzji</b> — <span class="zakryj">powracające myśli, emocje i obrazy związane z traumą</span>;</li>
+      <li><b>faza przepracowania</b> — <span class="zakryj">tworzenie nowych lub rewizja istniejących schematów → stopniowa odbudowa równowagi</span>;</li>
+      <li><b>faza zakończenia</b> — <span class="zakryj">utrwalenie nowych schematów związanych z traumą</span>.</li>
+    </ol>
+    <div class="przeplyw"><b>krzyk</b> → <b>zaprzeczanie</b> → <b>intruzja</b> → <b>przepracowanie</b> → <b>zakończenie</b></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S21">
+    <div class="section-header">
+      <div class="section-num">21</div>
+      <div class="section-header-text"><h2>Wzrost potraumatyczny (PTG)</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🌱</span>Definicja<small>Ogińska-Bulik, Juczyński, 2012</small></div>
+  <div class="tresc">
+    <p><b>Wzrost potraumatyczny</b> (<i>posttraumatic growth</i>, PTG) — <span class="zakryj">„<b>pozytywne zmiany</b>, które pojawiają się w wyniku podejmowanych <b>prób poradzenia sobie</b> z następstwami traumatycznych wydarzeń”</span>.</p>
+    <p class="uwaga">🪤 Wzrost wynika z <b>radzenia sobie</b> z traumą, a nie z samej traumy.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🖐️</span>Pięć dziedzin wzrostu<small>Heszen, 2013</small></div>
+  <div class="tresc">
+    <ol>
+      <li><b>większa wartość przypisywana życiu</b> i zmiana priorytetów;</li>
+      <li><b>cieplejsze i bliższe relacje</b> z innymi (choć może im towarzyszyć poczucie straty);</li>
+      <li><b>większe poczucie mocy osobistej</b>;</li>
+      <li><b>odkrycie nowych możliwości</b> lub nowego kierunku życia;</li>
+      <li><b>rozwój duchowy</b>.</li>
+    </ol>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S22">
+    <div class="section-header">
+      <div class="section-num">22</div>
+      <div class="section-header-text"><h2>Tetris a objawy PTSD</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧱</span>Badanie z Tetrisem<small>Holmes i in., 2009</small></div>
+  <div class="tresc">
+    <div class="badanie">
+      <p><b>Pytanie:</b> czy gra w Tetris może zmniejszyć liczbę natrętnych wspomnień (flashbacków) po traumatycznym przeżyciu?</p>
+      <p><b>Procedura:</b></p>
+      <div class="przeplyw"><b>12 min</b> traumatycznego filmu → <b>30 min</b> przerwy → <b>10 min</b> Tetrisa <i>albo</i> brak zadania → <b>dni 1–7</b>: dzienniczek flashbacków</div>
+      <p><b>Wynik:</b> osoby grające w Tetris (zadanie <b>wzrokowo-przestrzenne</b>) miały w ciągu tygodnia <b>istotnie mniej flashbacków</b> (ok. <b>3</b>) niż osoby bez zadania (ok. <b>7</b>); p &lt; 0,01.</p>
+      <p><b>Dlaczego:</b> wspomnienia traumy są mocno <b>obrazowe</b>; Tetris „zajmuje” te same zasoby wzrokowo-przestrzenne, gdy wspomnienie dopiero się utrwala, więc ślad obrazowy jest słabszy.</p>
+    </div>
+    <p class="uwaga">🪤 <b>Zastrzeżenie:</b> to <b>badanie laboratoryjne</b> na zdrowych ochotnikach, a „traumą” był <b>film</b> — wynik dotyczy liczby flashbacków, nie zdiagnozowanego PTSD. Mówimy o <b>redukcji symptomów</b>, a nie o leczeniu zaburzenia.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S23">
+    <div class="section-header">
+      <div class="section-num">23</div>
+      <div class="section-header-text"><h2>Stres w organizacji i zdrowie</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🏢</span>Konsekwencje dla organizacji<small>Widerszal-Bazyl, 2002</small></div>
+  <div class="tresc">
+    <ul>
+      <li>zwiększona <b>absencja</b> (<b>absenteizm</b>) — <span class="zakryj">pracownik nie przychodzi do pracy</span>;</li>
+      <li>zmniejszona produktywność (<b>prezenteizm</b>) — <span class="zakryj">pracownik jest w pracy, ale pracuje gorzej (np. chory lub wyczerpany)</span>;</li>
+      <li>wzrost <b>wypadków</b>;</li>
+      <li>wyższa <b>fluktuacja</b> (rotacja kadr);</li>
+      <li>wzrost <b>kosztów</b> związanych z większą zachorowalnością.</li>
+    </ul>
+    <p class="uwaga">🪤 <b>Absenteizm</b> = nieobecność; <b>prezenteizm</b> = obecność bez pełnej wydajności.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔊</span>Źródła stresu w pracy</div>
+  <div class="tresc">
+    <ul>
+      <li><b>bodźce fizyczne</b> — hałas, złe oświetlenie, za wysoka lub za niska temperatura, zapylenie, promieniowanie;</li>
+      <li><b>bodźce psychospołeczne</b> → <b>stres psychospołeczny w pracy</b>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">⛰️</span>Kiedy zaczyna się stres?<small>Yerkes i Dodson, 1908; Litzke i Schuh, 2007</small></div>
+  <div class="tresc">
+    <p class="duze">Najwyższa efektywność działań przy średnim natężeniu stresu.</p>
+    <svg viewBox="0 0 420 170" role="img" aria-label="Krzywa odwróconego U">
+      <line x1="30" y1="150" x2="410" y2="150" stroke="#6b7280"/>
+      <line x1="30" y1="150" x2="30" y2="10" stroke="#6b7280"/>
+      <path d="M30,150 Q190,-60 380,150" fill="none" stroke="#dc2626" stroke-width="3"/>
+      <line x1="205" y1="45" x2="205" y2="150" stroke="#9ca3af" stroke-dasharray="4 3"/>
+      <text x="178" y="38" font-size="11" font-weight="700" fill="#7f1d1d">optimum (próg)</text>
+      <text x="55" y="95" font-size="11" fill="#374151">adaptacja</text>
+      <text x="260" y="50" font-size="11" fill="#374151">zmęczenie</text>
+      <text x="296" y="72" font-size="11" fill="#374151">wyczerpanie</text>
+      <text x="331" y="97" font-size="11" fill="#374151">choroba</text>
+      <text x="360" y="123" font-size="11" fill="#374151">załamanie</text>
+      <text x="300" y="165" font-size="10" fill="#6b7280">obciążenie, stres →</text>
+      <text x="4" y="20" font-size="10" fill="#6b7280">działanie</text>
+    </svg>
+    <p>Za mało stresu — działamy słabo; rosnące obciążenie to najpierw <b>adaptacja</b> aż do <b>optimum</b>, a dalej: <b>zmęczenie → wyczerpanie → choroba → załamanie</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🩺</span>Stres w pracy a zdrowie<small>Ogińska-Bulik, Juczyński, 2010</small></div>
+  <div class="tresc">
+    <p><b>Szkodzą zdrowiu:</b> przeciążenie, nadmierna odpowiedzialność, <b>konflikt roli</b>, psychiczne obciążenie pracą.</p>
+    <p><b>Skutki zdrowotne stresorów przewlekłych:</b> wyższe ryzyko <b>choroby wieńcowej</b>; więcej palenia; wyższe <b>ciśnienie rozkurczowe</b> i <b>cholesterol</b>; wyższe ryzyko <b>depresji</b>; zaburzenia przewodu pokarmowego; <b>wypalenie zawodowe</b>.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S24">
+    <div class="section-header">
+      <div class="section-num">24</div>
+      <div class="section-header-text"><h2>Wypalenie zawodowe: koncepcje Maslach</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🔥</span>Czym jest wypalenie<small>Baka i Basińska, 2016</small></div>
+  <div class="tresc">
+    <p><b>Wypalenie zawodowe</b> (<i>job burnout</i>) to <span class="zakryj"><b>konsekwencja przedłużonej ekspozycji na stres</b></span>.</p>
+    <p class="przyklad">Typowe wypowiedzi: „Jestem sfrustrowana!”, „Czuję się przytłoczona, przeciążona i przepracowana”, „Straciłam cały entuzjazm do pracy, którą kiedyś lubiłam”.</p>
+    <p>Maslach i Leiter (2011) piszą bardziej poetycko: wypalenie to <b>wskaźnik rozbieżności między tym, kim ludzie są, a tym, co muszą robić</b> — rozpad wartości, godności, ducha i woli, który narasta stopniowo i wciąga w spiralę.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">3️⃣</span>Koncepcja klasyczna<small>Maslach i współpr.</small></div>
+  <div class="tresc">
+    <p>Wypalenie jako psychologiczny <b>zespół 3 symptomów</b>:</p>
+    <ol>
+      <li><b>wyczerpanie emocjonalne</b>;</li>
+      <li><b>depersonalizacja</b> (bezduszny, przedmiotowy stosunek do ludzi, którym się pomaga);</li>
+      <li><b>obniżone poczucie dokonań osobistych</b>.</li>
+    </ol>
+    <p>Wersja klasyczna dotyczyła <b>zawodów pomocowych</b> — pracy z ludźmi (lekarze, nauczyciele).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔄</span>Koncepcja zmodyfikowana<small>Schaufeli i in., 2009</small></div>
+  <div class="tresc">
+    <p>Wypalenie — <span class="zakryj">„stan <b>wyczerpania</b>, w którym jednostka <b>cynicznie</b> odnosi się do wartości związanych z własną pracą oraz <b>nie ma nadziei na uzyskanie wysokich wyników</b>”</span>.</p>
+    <table>
+      <tr><th>Klasyczna</th><th>Zmodyfikowana</th></tr>
+      <tr><td>wyczerpanie emocjonalne</td><td><b>wyczerpanie</b></td></tr>
+      <tr><td>depersonalizacja</td><td><b>cynizm</b></td></tr>
+      <tr><td>obniżone poczucie dokonań osobistych</td><td><b>obniżone poczucie osiągnięć zawodowych</b></td></tr>
+    </table>
+    <p class="uwaga">🪤 Zmiana „depersonalizacji” na <b>„cynizm”</b> rozszerza koncepcję na <b>wszystkie zawody</b>, nie tylko pomocowe (cynizm dotyczy pracy, a nie tylko ludzi).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">6️⃣</span>Sześć źródeł wypalenia<small>Maslach i współpr.; Baka i Basińska, 2016</small></div>
+  <div class="tresc">
+    <p>Źródła = <b>niedopasowanie jednostki i środowiska pracy</b>:</p>
+    <ol>
+      <li><b>nadmierne obciążenie</b> pracą;</li>
+      <li><b>brak kontroli</b>;</li>
+      <li><b>niewystarczające wynagrodzenie</b> (także uznanie, satysfakcja);</li>
+      <li><b>brak wsparcia społecznego</b> (wspólnoty);</li>
+      <li><b>brak sprawiedliwości</b>;</li>
+      <li><b>konflikt wartości</b>.</li>
+    </ol>
+  </div>
+
+  <div class="haslo"><span class="ikona">👩‍🏫</span>Historia Julii<small>Maslach i Leiter, 2011</small></div>
+  <div class="tresc">
+    <p>Julia — znakomita, uwielbiana nauczycielka historii i literatury w ósmych klasach — nagle odchodzi z pracy. Kiedyś pracowała długie godziny i brała wszystkie dodatkowe zadania z powołania; dziś jest <b>wyczerpana</b>, robi minimum, <b>cynicznie</b> ocenia uczniów i nie wierzy, że jej praca daje efekty.</p>
+    <p>Na wykładzie w jej historii wskazano źródła: <b>nadmierne obciążenie pracą</b>, <b>brak kontroli</b> i <b>niewystarczające wynagrodzenie</b> (praca „niewarta wysiłku”).</p>
+    <p class="przyklad">Widać też wszystkie trzy symptomy: wyczerpanie („robi absolutne minimum”), cynizm wobec uczniów i obniżone poczucie osiągnięć („nie ma pewności, że uczniowie dostają to, czego potrzebują”).</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S25">
+    <div class="section-header">
+      <div class="section-num">25</div>
+      <div class="section-header-text"><h2>Dwuczynnikowa koncepcja Demerouti</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">✌️</span>Dwa symptomy<small>Demerouti i współpr.; Baka i Cieślak, 2016</small></div>
+  <div class="tresc">
+    <p>Wypalenie to <span class="zakryj">„rezultat utrzymującego się, <b>chronicznego napięcia</b> spowodowanego <b>fizycznymi, emocjonalnymi i poznawczymi wymaganiami pracy</b>”</span>.</p>
+    <ol>
+      <li><b>wyczerpanie</b> (fizyczne, emocjonalne i poznawcze);</li>
+      <li><b>brak zaangażowania w pracy</b> (dystansowanie się od pracy).</li>
+    </ol>
+    <p>Narzędzie: <b>Oldenburski Kwestionariusz Wypalenia Zawodowego (OLBI)</b> — polska wersja: Baka i Basińska (2016), <i>Medycyna Pracy</i> (literatura obowiązkowa).</p>
+    <p class="uwaga">🪤 Maslach = <b>3</b> symptomy; Demerouti = <b>2</b> (wyczerpanie + brak zaangażowania), bez obniżonego poczucia osiągnięć.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S26">
+    <div class="section-header">
+      <div class="section-num">26</div>
+      <div class="section-header-text"><h2>Wypalenie: mity i odpowiedzialność organizacji</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧟</span>Mity o wypaleniu<small>Maslach i Leiter, 2011</small></div>
+  <div class="tresc">
+    <ul>
+      <li>to <b>„problem ludzi”</b>, a nie miejsca pracy;</li>
+      <li>wypaleni są <b>nieracjonalni</b>;</li>
+      <li>to objaw <b>trudności w domu</b>.</li>
+    </ul>
+    <p class="duze">Wspólny mianownik mitów: OBWINIANIE CZŁOWIEKA.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">👉</span>Skutki obwiniania</div>
+  <div class="tresc">
+    <ul>
+      <li>wypalony opisuje swoje doświadczenia jako <b>osobiste</b> i szuka <b>osobistych</b> rozwiązań (terapia, zmiana pracy);</li>
+      <li>wzmacnia się przekonanie, że wypalenie to <b>osobista porażka i ograniczenie</b>;</li>
+      <li><b>ukrywanie</b> swojego stanu;</li>
+      <li>organizacja traktuje wypalenie jako trudność jednostki, a <b>nie strategiczny problem zarządzania ludźmi</b>.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">🙈</span>Dlaczego organizacje ignorują wypalenie</div>
+  <div class="tresc">
+    <table>
+      <tr><th>Wymówka</th><th>Co się za nią kryje</th></tr>
+      <tr><td><b>„To problem jednostki”</b></td><td>rozwiązania: odpoczynek, pomoc albo odejście; pomoc (nowe umiejętności, zdrowie, terapia) <b>może działać</b>, ale uczy tylko <b>radzić sobie</b> ze stresorami, a <b>nie eliminuje</b> ich</td></tr>
+      <tr><td><b>„To nie odpowiedzialność pracodawcy”</b></td><td>pracodawca uznaje wypalenie za swój problem zwykle dopiero, <b>gdy powoduje poważne straty</b></td></tr>
+      <tr><td><b>„Wypalenie nie ma realnego wpływu na organizację”</b></td><td>firma nie dostrzega wpływu na wyniki; redukcja stresorów psychologicznych nie jest wymagana tak jak BHP</td></tr>
+      <tr><td><b>„Organizacja nie jest w stanie wiele zrobić”</b></td><td>pracodawcy często <b>nie wiedzą, co robić</b> — są bezradni</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🏛️</span>Podejście organizacyjne — zalety<small>Maslach i Leiter, 2011</small></div>
+  <div class="tresc">
+    <ol>
+      <li>obejmuje <b>grupę ludzi</b>, nie jedną osobę → bardziej <b>opłacalne</b>, buduje <b>wzajemne wsparcie</b>;</li>
+      <li>poprawia zarządzanie zasobami ludzkimi → lepsza <b>wydajność</b> i jakość życia zawodowego;</li>
+      <li>buduje <b>zaangażowanie</b>; interwencje indywidualne zwykle tylko <b>przywracają</b> pracownika do poziomu sprzed wypalenia i <b>rzadko działają proaktywnie</b>.</li>
+    </ol>
+    <table>
+      <tr><th>Podejście indywidualne</th><th>Podejście organizacyjne</th></tr>
+      <tr><td>zaczyna się <b>od osoby</b> → staje się projektem grupowym → łączy się z organizacją</td><td>zaczyna się <b>od zarządu</b> → staje się projektem organizacyjnym → łączy się z ludźmi</td></tr>
+      <tr><td colspan="2">W obu: wynik wpływa na pozostałe niedopasowania; <b>wynik jest procesem</b>.</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">💡</span>Co działa — interwencje<small>Catapano i in., 2023</small></div>
+  <div class="tresc">
+    <ul>
+      <li><b>Indywidualnie:</b> psychoterapia poznawczo-behawioralna i inne nurty, techniki relaksacyjne.</li>
+      <li><b>Organizacyjnie:</b>
+        <ul>
+          <li>lekarze rezydenci (Lebares i in., 2021): <b>planowanie dni wolnych z wyprzedzeniem</b>, <b>„wellness half-days”</b> dwa razy w roku, zdrowe jedzenie w pracy, <b>komitet ds. dobrostanu</b> (<i>well-being committee</i>);</li>
+          <li>lekarze (West i in., 2021): <b>spotkania dwa razy w tygodniu</b>, by dzielić się doświadczeniami.</li>
+        </ul>
+      </li>
+      <li><b>Co jeszcze:</b> zmniejszenie obciążeń; <b>więcej autonomii</b> i włączanie w decyzje; <b>wspierający przełożeni</b> — wsparcie (także emocjonalne), konstruktywna informacja zwrotna, przejrzysta komunikacja.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S27">
+    <div class="section-header">
+      <div class="section-num">27</div>
+      <div class="section-header-text"><h2>Zmęczenie pracą</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🥱</span>Trzy grupy i trzy wzory<small>Basińska i Wilczek-Rużyczka, 2011</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Zmęczenie pracą — 3 grupy</th><th>Trzy wzory zmęczenia</th></tr>
+      <tr><td>• <b>spadek aktywacji</b> (brak energii)<br>• <b>spadek motywacji</b> (brak chęci do pracy)<br>• <b>zmęczenie fizyczne</b></td><td>1. zmęczenie <b>psychiczne</b><br>2. zmęczenie <b>ogólne</b><br>3. zmęczenie <b>fizyczne</b></td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔋</span>Zmęczenie chroniczne<small>Stępka i Basińska, 2014</small></div>
+  <div class="tresc">
+    <p><span class="zakryj">„Forma <b>psychosomatycznego dystresu</b> wynikającego z <b>kumulowania się</b> różnorodnych problemów”</span>.</p>
+    <p>Rodzaje: <b>fizjologiczne</b> i <b>psychologiczne</b>.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S28">
+    <div class="section-header">
+      <div class="section-num">28</div>
+      <div class="section-header-text"><h2>Zaangażowanie w pracę</h2><div class="src-tag">Wykład 3 · <span>Stresory, trauma, stres w pracy i wypalenie</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🚀</span>Definicja i symptomy<small>Bakker i Demerouti, 2008</small></div>
+  <div class="tresc">
+    <p><b>Zaangażowanie w pracę</b> (<i>work engagement</i>) — <span class="zakryj"><b>pozytywny, związany z pracą stan umysłu</b></span>.</p>
+    <div class="karty">
+      <div class="karta"><div class="ikona">⚡</div><h3>wigor</h3><p class="przyklad">energia, wytrwałość mimo trudności</p></div>
+      <div class="karta"><div class="ikona">💛</div><h3>oddanie pracy</h3><p class="przyklad">poczucie sensu, entuzjazm, duma</p></div>
+      <div class="karta"><div class="ikona">🌀</div><h3>pochłonięcie pracą</h3><p class="przyklad">pełna koncentracja, czas szybko mija</p></div>
+    </div>
+    <p class="uwaga">🪤 Nie myl: <b>zaangażowanie</b> = wigor, oddanie, <b>pochłonięcie</b>; <b>wypalenie</b> (Demerouti) = wyczerpanie, <b>brak zaangażowania</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📈</span>Z czym koreluje dodatnio<small>Baka i Cieślak, 2010</small></div>
+  <div class="tresc">
+    <ul>
+      <li><b>osiągnięcia i efektywność</b> pracy (Bakker i Demerouti, 2008);</li>
+      <li><b>wysokość wynagrodzenia</b> (Xanthopoulou, Bakker, Demerouti i Schaufeli, 2009);</li>
+      <li><b>zachowania proaktywne</b> i motywacja do rozwoju (Sonnentag, 2003);</li>
+      <li><b>autonomia</b>, informacje zwrotne, różnorodność obowiązków, <b>wsparcie</b> przełożonych i współpracowników, możliwości rozwoju (Schaufeli i Bakker, 2004; Bakker i Demerouti, 2008);</li>
+      <li><b>poczucie kontroli</b> i samoocena w pracy (Mauno, Kinnunen i Ruokolainen, 2007);</li>
+      <li><b>przekonania o własnej skuteczności</b> (Xanthopoulou, Bakker i Schaufeli, 2007).</li>
+    </ul>
+    <p class="uwaga">🪤 To <b>korelacje</b> — nie wiemy, co jest przyczyną, a co skutkiem.</p>
+  </div>
+</div>
+    </div>
+  </section>
+  <div class="summary-box"><h4>Podsumowanie — Wykład 3 · Stresory, trauma, stres w pracy i wypalenie</h4><ul><li>Stresory: czas (ograniczone/przewlekłe), lokalizacja (wewnętrzne/zewnętrzne), kontrolowalność (obiektywna/subiektywna; przewidywalność/kontrola instrumentalna), nasilenie (codzienne utrapienia → wydarzenia życiowe → trauma).</li><li>PTSD może, ale nie musi wystąpić po traumie; DSM-5: odtwarzanie, unikanie, negatywne zmiany poznawcze i nastroju, zmiany w pobudzeniu, ponad miesiąc; fazy Horowitza: krzyk, zaprzeczanie, intruzja, przepracowanie, zakończenie; wzrost potraumatyczny w 5 dziedzinach; Tetris po traumatycznym filmie zmniejszał liczbę flashbacków (Holmes i in., 2009).</li><li>Stres w organizacji: absenteizm, prezenteizm, wypadki, fluktuacja, koszty; Yerkes–Dodson — optimum przy średnim stresie. Wypalenie: Maslach (wyczerpanie, depersonalizacja/cynizm, obniżone poczucie osiągnięć; 6 źródeł niedopasowania), Demerouti (wyczerpanie, brak zaangażowania; OLBI); mity obwiniają człowieka, a skuteczne jest podejście organizacyjne. Zaangażowanie: wigor, oddanie, pochłonięcie.</li></ul></div>
+
+  <!-- ══════════ WYKŁAD 4 · PRACA–ŻYCIE, MODELE STRESU, JOB CRAFTING I FLOW ══════════ -->
+  <div class="group-divider" id="W4">
+    <span class="group-divider-label gdl-core">🏢 Wykład 4 · Praca–życie, modele stresu, job crafting i flow</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="callout exam"><span class="ci">⚡</span><div><strong>W skrócie:</strong> Praca i życie prywatne mogą się <b>zderzać</b> (konflikt praca→rodzina i rodzina→praca) albo <b>wspierać</b> (<b>facylitacja</b>); celem jest <b>work-life balance</b> (równowaga czasu, zaangażowania i zadowolenia). Cztery modele stresu w organizacji: <b>Karasek (wymagania–kontrola)</b> — najgorsze są wysokie wymagania przy małej kontroli; <b>Johnson (+ wsparcie)</b>; <b>Siegrist (wysiłek–nagroda)</b> z nadmiernym angażowaniem się jako moderatorem; <b>Bakker i Demerouti (JD-R)</b> — wymagania napędzają <b>proces energetyczny</b> (wypalenie), zasoby <b>proces motywacyjny</b> (zaangażowanie). Pracownicy mogą sami zmieniać swoją pracę — <b>job crafting</b> (4 rodzaje, nie wszystkie korzystne) — i doświadczać <b>przepływu (flow)</b>, gdy wyzwania i umiejętności są w równowadze na wysokim poziomie.</div></div>
+
+  <section id="S29">
+    <div class="section-header">
+      <div class="section-num">29</div>
+      <div class="section-header-text"><h2>Konflikt praca–rodzina</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">⚔️</span>Definicja i dwa kierunki<small>Lipińska-Grobelny, 2014</small></div>
+  <div class="tresc">
+    <p><b>Konflikt praca–rodzina</b> — <span class="zakryj">„<b>niespójne wymagania</b> w pracy i w domu, które w efekcie mogą prowadzić do utrudnionego wykonywania jednej roli przez zaangażowanie w drugą rolę”</span>.</p>
+    <p>Konflikt jest <b>dwukierunkowy</b>: <b>praca → rodzina</b> (praca przeszkadza w życiu rodzinnym) i <b>rodzina → praca</b> (sprawy rodzinne przeszkadzają w pracy).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">💎</span>Wyjaśnienie wg COR<small>Lipińska-Grobelny, 2014</small></div>
+  <div class="tresc">
+    <p>Pełnienie ról zawodowych i rodzinnych może <b>zakłócić równowagę w wymianie zasobów</b> między osobą a otoczeniem — czyli wywołać stres: <b>groźba utraty</b>, <b>faktyczna utrata</b> zasobów albo <b>brak wzrostu mimo inwestycji</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧾</span>Czynniki sytuacyjne<small>Schonfeld i Chang, 2017</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Konflikt praca → rodzina</th><th>Konflikt rodzina → praca</th></tr>
+      <tr><td>• obciążenie pracą (psychiczne i fizyczne)<br>• liczba godzin pracy<br>• praca zmianowa<br>• praca do późna<br>• liczba podwładnych</td><td>• liczba dzieci<br>• skoncentrowanie na rodzinie<br>• choroba / niepełnosprawność dziecka</td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">🇪🇺</span>Jak częsty jest konflikt?<small>Europejska Agencja Bezpieczeństwa i Zdrowia w Pracy</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Odsetek pracowników w UE</th><th>Uważa, że…</th></tr>
+      <tr><td><b>27%</b></td><td>spędza <b>zbyt dużo czasu w pracy</b></td></tr>
+      <tr><td><b>28%</b></td><td>spędza <b>zbyt mało czasu z rodziną</b></td></tr>
+      <tr><td><b>36%</b></td><td>nie ma dość czasu dla <b>przyjaciół</b> i kontaktów społecznych</td></tr>
+      <tr><td><b>51%</b></td><td>ma zbyt mało czasu na <b>hobby</b> i zainteresowania</td></tr>
+    </table>
+    <p class="uwaga">🪤 Najczęstszy brak dotyczy <b>hobby (51%)</b>, najrzadszy — poczucia, że za dużo czasu spędza się w pracy (<b>27%</b>).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📉</span>Konsekwencje konfliktu</div>
+  <div class="tresc">
+    <p>Wyższy <b>stres</b>, niższe <b>zadowolenie z życia</b>, wyższe <b>wyczerpanie emocjonalne</b>, większe prawdopodobieństwo <b>alkoholizmu</b>, słabszy <b>apetyt</b>, <b>zmęczenie</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🛠️</span>Co może zrobić organizacja?<small>EU-OSHA</small></div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Rozwiązanie</th><th>Zalety</th><th>Wady</th></tr>
+      <tr><td><b>praca na część etatu</b></td><td>więcej czasu dla rodziny i na aktywność społeczną</td><td>niższa płaca, ryzyko ograniczenia kariery</td></tr>
+      <tr><td><b>praca w zmniejszonym wymiarze przy pełnym wynagrodzeniu</b></td><td>więcej czasu dla rodziny i na aktywność społeczną</td><td>ryzyko <b>intensyfikacji pracy</b></td></tr>
+      <tr><td><b>elastyczne godziny pracy</b></td><td>planowanie godzin z uwzględnieniem potrzeb rodzinnych i osobistych</td><td>mniejsza przewidywalność</td></tr>
+      <tr><td><b>skrócony tydzień pracy</b></td><td>więcej dni wolnych, mniej czasu na dojazdy</td><td>dłuższe godziny pracy w ciągu dnia</td></tr>
+    </table></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S30">
+    <div class="section-header">
+      <div class="section-num">30</div>
+      <div class="section-header-text"><h2>Facylitacja i równowaga praca–życie</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🤲</span>Facylitacja<small>Lachowska, 2014</small></div>
+  <div class="tresc">
+    <p><b>Facylitacja</b> — <span class="zakryj">sytuacja, gdy <b>pełnienie jednej roli</b> (np. zawodowej) <b>staje się lepsze lub łatwiejsze</b> dzięki pełnieniu innej roli (np. rodzinnej)</span>.</p>
+    <p>Językiem COR: <b>zasoby związane z jedną rolą poprawiają lub ułatwiają pełnienie innej roli</b>.</p>
+    <p class="przyklad"><b>Przykład:</b> cierpliwość wyćwiczona przy dzieciach pomaga w pracy z trudnymi klientami; dobry dzień w pracy poprawia nastrój w domu.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🗺️</span>Model ubogacenia praca–rodzina<small>Greenhaus i Powell, 2006</small></div>
+  <div class="tresc">
+    <p><b>Zasoby generowane w roli A:</b> (1) umiejętności i perspektywy, (2) zasoby psychologiczne i fizyczne, (3) zasoby społeczne, (4) elastyczność, (5) zasoby materialne.</p>
+    <p>Mogą poprawić <b>dobre pełnienie roli B</b> dwiema ścieżkami:</p>
+    <ul>
+      <li><b>ścieżka instrumentalna</b> — zasób przenosi się wprost do roli B (moderatory: ważność roli B, postrzeganie zasobu jako przydatnego, zgodność z wymaganiami roli B);</li>
+      <li><b>ścieżka afektywna</b> — zasób daje <b>pozytywny afekt w roli A</b>, który przenosi się na rolę B (moderator: ważność roli B).</li>
+    </ul>
+    <div class="przeplyw"><b>zasoby z roli A</b> → <b>dobre pełnienie roli A / pozytywny afekt w roli A</b> → <b>dobre pełnienie roli B</b> → <b>pozytywny afekt w roli B</b></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">⚖️</span>Work-life balance<small>Lipińska-Grobelny, 2014; EU-OSHA</small></div>
+  <div class="tresc">
+    <p><b>Równowaga praca–życie pozazawodowe</b> — <span class="zakryj">„stan, w którym jednostka <b>radzi sobie z potencjalnym konfliktem</b> między różnymi wymaganiami dotyczącymi jej czasu i energii w taki sposób, że zostaje zaspokojone jej pragnienie <b>dobrobytu i spełnienia</b>”</span>.</p>
+    <p>Obejmuje trzy równowagi:</p>
+    <ol>
+      <li><b>czasową</b> — <span class="zakryj">tyle samo czasu na rolę w pracy i w rodzinie</span>;</li>
+      <li><b>zaangażowania</b> — <span class="zakryj">taki sam poziom zaangażowania w pracę i w rodzinę</span>;</li>
+      <li><b>zadowolenia</b> — <span class="zakryj">taki sam poziom satysfakcji z obu ról</span>.</li>
+    </ol>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S31">
+    <div class="section-header">
+      <div class="section-num">31</div>
+      <div class="section-header-text"><h2>Psychologia zdrowia w pracy (OHP)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🦺</span>Definicja<small>Journal of Occupational Health Psychology; Schonfeld i Chang, 2017</small></div>
+  <div class="tresc">
+    <p><b>Psychologia zdrowia w pracy</b> (<i>Occupational Health Psychology</i>, OHP) zajmuje się <span class="zakryj">„zastosowaniem psychologii w celu <b>poprawy jakości życia zawodowego</b> oraz ochrony i promowania bezpieczeństwa, zdrowia i dobrego samopoczucia pracowników”</span>.</p>
+    <p>Cel badaczy OHP: generowanie i porządkowanie wiedzy o <b>związku psychospołecznych czynników pracy ze zdrowiem</b> pracowników.</p>
+    <p><b>Cztery modele stresu w organizacji:</b></p>
+    <div class="przeplyw"><b>wymagania–kontrola</b> → <b>wymagania–kontrola–wsparcie</b> → <b>wysiłek–nagroda</b> → <b>wymagania w pracy–zasoby</b></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S32">
+    <div class="section-header">
+      <div class="section-num">32</div>
+      <div class="section-header-text"><h2>Model wymagania–kontrola (Karasek)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🎚️</span>Dwa wymiary<small>Robert Karasek; Widerszal-Bazyl, 2002</small></div>
+  <div class="tresc">
+    <p>Model <b>wymagania–kontrola</b> (<i>Demand–Control</i>, <b>DC</b>) Roberta Karaska. Krytyczne wymiary pracy: <b>wymagania</b> i <b>kontrola</b> (zakres decyzyjności, swoboda w pracy).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔲</span>Cztery typy pracy<small>Widerszal-Bazyl, 2003</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th></th><th>Niskie wymagania</th><th>Wysokie wymagania</th></tr>
+      <tr><td><b>Niska kontrola</b></td><td><b>pasywność</b> (praca bierna)</td><td><b>wysokie napięcie</b> ⚠️</td></tr>
+      <tr><td><b>Wysoka kontrola</b></td><td><b>niskie napięcie</b></td><td><b>aktywność</b> (praca aktywna)</td></tr>
+    </table>
+    <ul>
+      <li><b>Najgorzej:</b> <span class="zakryj"><b>wysokie wymagania + mała kontrola</b> = praca o wysokim napięciu</span>.</li>
+      <li><b>Najkorzystniej:</b> <span class="zakryj">praca <b>aktywna</b> — wysokie wymagania przy dużej kontroli: wyzwanie, którym można sterować → uczenie się i motywacja (najmniej stresu daje „niskie napięcie”)</span>.</li>
+    </ul>
+    <p class="uwaga">🪤 Kluczowe jest <b>połączenie</b> wymiarów: wysokie wymagania same w sobie nie szkodzą, jeśli pracownik ma <b>dużą kontrolę</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🤕</span>Skutki wysokiego napięcia<small>Widerszal-Bazyl, 2002</small></div>
+  <div class="tresc">
+    <p>Wysokie wymagania + mały zakres kontroli → <b>depresja</b>; <b>wyczerpanie</b> (składnik wypalenia); niskie <b>zadowolenie z pracy</b>; niskie <b>zadowolenie z życia</b>; częste zażywanie <b>leków uspokajających i nasennych</b>.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S33">
+    <div class="section-header">
+      <div class="section-num">33</div>
+      <div class="section-header-text"><h2>Model wymagania–kontrola–wsparcie (Johnson)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧊</span>Trzeci wymiar: wsparcie<small>Jeffrey V. Johnson; Widerszal-Bazyl, 2009</small></div>
+  <div class="tresc">
+    <p>Model <b>wymagania–kontrola–wsparcie</b> (<i>Demand–Control–Support</i>, <b>DCS</b>) Jeffreya V. Johnsona dodaje do modelu Karaska <b>wsparcie społeczne</b>.</p>
+    <p>Na schemacie (sześcian) <b>największe napięcie</b> powstaje przy: <span class="zakryj"><b>dużych wymaganiach + małej kontroli + małym wsparciu społecznym</b></span>.</p>
+    <p class="przyklad">Wsparcie (współpracowników, przełożonych) może <b>łagodzić</b> skutki pracy o wysokim napięciu.</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S34">
+    <div class="section-header">
+      <div class="section-num">34</div>
+      <div class="section-header-text"><h2>Model braku równowagi wysiłek–nagroda (Siegrist)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">⚖️</span>Wysiłek vs nagroda<small>Johannes Siegrist; Widerszal-Bazyl, 2009</small></div>
+  <div class="tresc">
+    <p>Model <b>braku równowagi między wysiłkiem a nagrodą</b> (<i>Effort–Reward Imbalance</i>, <b>ERI</b>) Johannesa Siegrista.</p>
+    <p>Stres = <b>duży wysiłek</b> przy <b>małej nagrodzie</b> (waga przechylona w stronę wysiłku).</p>
+    <p><b>Nagrody:</b> <b>zarobki</b>, <b>uznanie</b>, <b>awans</b> (oraz <b>niepewność pracy</b> — jej brak to też nagroda).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔁</span>Nadmierne angażowanie się<small>Widerszal-Bazyl, 2003</small></div>
+  <div class="tresc">
+    <p><b>Nadmierne angażowanie się</b> (<i>overcommitment</i>) — <span class="zakryj">ciągłe przejęcie pracą, trudności w oderwaniu się od niej</span>.</p>
+    <p>To <b>moderator</b> związku <b>relacja wysiłek/nagroda → zdrowie</b>: <span class="zakryj">im wyższe nadmierne zaangażowanie, tym silniej szkodzi brak równowagi między wysiłkiem a nagrodą</span>.</p>
+    <p class="uwaga">🪤 <b>Overcommitment ≠ work engagement.</b> Nadmierne angażowanie się to niezdolność do oderwania się od pracy (czynnik ryzyka), a zaangażowanie w pracę to pozytywny stan (wigor, oddanie, pochłonięcie).</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S35">
+    <div class="section-header">
+      <div class="section-num">35</div>
+      <div class="section-header-text"><h2>Model wymagania w pracy–zasoby (JD-R)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🚫</span>Ograniczenia wcześniejszych modeli<small>Bakker i Demerouti, 2007</small></div>
+  <div class="tresc">
+    <ul>
+      <li>Brak dowodów, by wybierać akurat <b>kontrolę</b> (Karasek, Johnson), <b>wsparcie</b> (Johnson) czy <b>zarobki, uznanie i awans</b> (Siegrist) jako czynniki szczególnie korzystne.</li>
+      <li>Skupienie na <b>kilku określonych</b> wymaganiach i zasobach sprawia, że żaden z tych modeli nie pasuje szeroko do <b>różnych grup zawodowych</b>.</li>
+      <li>Model <b>JD-R</b> jest pozbawiony tych ograniczeń — <b>każdy</b> czynnik pracy może być wymaganiem albo zasobem.</li>
+    </ul>
+  </div>
+
+  <div class="haslo"><span class="ikona">📖</span>Wymagania i zasoby — definicje</div>
+  <div class="tresc">
+    <p><b>Wymagania w pracy</b> (<i>job demands</i>) — <span class="zakryj">fizyczne, psychiczne, społeczne lub organizacyjne aspekty pracy, które wymagają <b>utrzymującego się wysiłku</b> (fizycznego i/lub psychicznego) lub umiejętności, więc wiążą się z <b>fizjologicznymi i/lub psychologicznymi kosztami</b></span>.</p>
+    <p><b>Zasoby w pracy</b> (<i>job resources</i>) — właściwości pracy, które <span class="zakryj"><b>sprzyjają osiąganiu celów</b> zawodowych, <b>zmniejszają wymagania</b> i związane z nimi koszty, <b>pobudzają uczenie się i rozwój</b> osobisty</span>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔀</span>Dwa procesy</div>
+  <div class="tresc">
+    <table>
+      <tr><th>Proces energetyczny</th><th>Proces motywacyjny</th></tr>
+      <tr><td><b>wymagania</b> (+) → <b>spadek energii / wzrost problemów zdrowotnych</b> (−) → dobrostan w pracy</td><td><b>zasoby</b> (+) → <b>motywacja</b> (+) → dobrostan w pracy</td></tr>
+      <tr><td class="przyklad">prowadzi do <b>wypalenia</b> (wyczerpanie, brak zaangażowania)</td><td class="przyklad">prowadzi do <b>zaangażowania</b> (wigor, oddanie, pochłonięcie)</td></tr>
+    </table>
+    <p>Wymagania i zasoby są ze sobą powiązane <b>ujemnie</b> (−).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🛡️</span>Hipoteza buforowa i hipoteza radzenia sobie</div>
+  <div class="tresc">
+    <ul>
+      <li><b>Hipoteza buforowa:</b> <span class="zakryj"><b>zasoby osłabiają</b> negatywny wpływ <b>wymagań</b> na spadek energii i zdrowie</span>.</li>
+      <li><b>Hipoteza radzenia sobie:</b> <span class="zakryj"><b>wysokie wymagania wzmacniają</b> motywujący wpływ <b>zasobów</b> — zasoby motywują najbardziej, gdy wymagania są wysokie</span>.</li>
+    </ul>
+    <p class="uwaga">🪤 Buforowa: zasoby → (osłabiają) ścieżkę <b>wymagania → energia</b>. Radzenia sobie: wymagania → (wzmacniają) ścieżkę <b>zasoby → motywacja</b>.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧭</span>Nowe kierunki badań<small>Demerouti i Bakker</small></div>
+  <div class="tresc">
+    <p><b>1. Zasoby osobiste</b> — <span class="zakryj">„aspekty ja związane z <b>odpornością</b>, odnoszące się do poczucia, że jednostka jest w stanie <b>skutecznie kontrolować</b> i wywierać wpływ na swoje środowisko”</span> (Xanthopoulou i in., 2007). Np. <b>przekonania o własnej skuteczności</b> (<i>self-efficacy</i>) — subiektywne przekonanie, że ma się zdolności do przeprowadzenia zamierzonych działań, nawet przy trudnościach (Bandura, 1977, 1997, 2001).</p>
+    <p><b>2. Podział wymagań</b> (LePine, Podsakoff i LePine, 2005):</p>
+    <ul>
+      <li>wymagania <b>stanowiące wyzwanie</b> (np. odpowiedzialność, złożone zadania — motywują i dają rozwój);</li>
+      <li>wymagania <b>stanowiące utrudnienie</b> (np. biurokracja, niejasność roli, konflikty — tylko przeszkadzają).</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S36">
+    <div class="section-header">
+      <div class="section-num">36</div>
+      <div class="section-header-text"><h2>Przekształcanie pracy (job crafting)</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🗺️</span>Miejsce w modelu<small>Bakker, 2011</small></div>
+  <div class="tresc">
+    <div class="przeplyw"><b>zasoby w pracy + zasoby osobiste</b> (przy wymaganiach) → <b>zaangażowanie w pracę</b> → <b>poziom wykonania pracy</b></div>
+    <p>Zaangażowanie i dobre wykonanie sprzyjają <b>przekształcaniu pracy</b>, które zwrotnie <b>zwiększa zasoby</b> — pętla wzrostu (jak spirala zysków).</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">✂️</span>Definicja Wrzesniewski i Dutton<small>Wrzesniewski i Dutton, 2001</small></div>
+  <div class="tresc">
+    <p>Przekształcanie pracy (<i>job crafting</i>) — <span class="zakryj"><b>zmiana granic pracy</b> związanych z wykonywaniem <b>zadań</b>, <b>relacjami</b> z innymi oraz <b>znaczeniem</b> pracy</span>.</p>
+    <p class="uwaga">🪤 <b>Ograniczenia tej definicji:</b> nie opisuje przekształcania w ramach <b>żadnego modelu teoretycznego</b>, który dałoby się zweryfikować; ogranicza je do <b>trzech form</b> — zmian w zadaniach, w relacjach i w postrzeganiu znaczenia pracy.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🧩</span>Definicja w JD-R i 4 rodzaje<small>Tims i in., 2012</small></div>
+  <div class="tresc">
+    <p>Przekształcanie pracy = <span class="zakryj">„zmiany, jakie pracownicy mogą wprowadzać, by <b>dopasować swoje wymagania i zasoby w pracy</b> do własnych zdolności i potrzeb”</span>.</p>
+    <div class="karty">
+      <div class="karta"><div class="ikona">🔧</div><h3>zwiększanie zasobów strukturalnych</h3><p class="przyklad">np. nauka nowych umiejętności, więcej autonomii</p></div>
+      <div class="karta"><div class="ikona">🤝</div><h3>zwiększanie zasobów społecznych</h3><p class="przyklad">np. prośba o feedback, wsparcie, coaching</p></div>
+      <div class="karta"><div class="ikona">📈</div><h3>zwiększanie wymagań stanowiących wyzwanie</h3><p class="przyklad">np. zgłaszanie się do nowych projektów</p></div>
+      <div class="karta"><div class="ikona">🏃</div><h3>zmniejszanie wymagań stanowiących utrudnienie</h3><p class="przyklad">np. ograniczanie kontaktu z trudnymi osobami</p></div>
+    </div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🎯</span>Konsekwencje i predyktory</div>
+  <div class="tresc">
+    <p><b>Konsekwencje</b> (Ghitulescu, 2006; Harju, Hakanen, Schaufeli, 2016; Petrou, Demerouti, Schaufeli, 2015): <b>więcej</b> zaangażowania, lepsze wykonanie zadań, większa satysfakcja; <b>mniej</b> wypalenia, nudy i absencji.</p>
+    <table>
+      <tr><th>Predyktory — pracownik</th><th>Predyktory — organizacja</th></tr>
+      <tr><td>• <b>proaktywność</b><br>• <b>przekonania o własnej skuteczności</b></td><td>• złożoność zadań<br>• liczba wyzwań<br>• zakres decyzyjny<br>• <b>autonomia</b></td></tr>
+    </table>
+  </div>
+
+  <div class="haslo"><span class="ikona">⚠️</span>Czy każdy job crafting jest korzystny?<small>Rudolph i in., 2017 — metaanaliza</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Zwiększanie zasobów strukturalnych, społecznych i wymagań-wyzwań</th><th>Zmniejszanie wymagań stanowiących utrudnienie</th></tr>
+      <tr><td>⬆️ dodatnio: <b>ekstrawersja</b>, <b>przekonania o własnej skuteczności</b>, <b>satysfakcja z pracy</b>, <b>zaangażowanie</b>, <b>ukierunkowanie promocyjne</b><br>⬇️ ujemnie: <b>wypalenie</b>, <b>nuda</b>, <b>absencja</b></td><td>⬆️ dodatnio: <b>neurotyzm</b>, <b>stres w pracy</b>, <b>ukierunkowanie prewencyjne</b><br>⬇️ ujemnie: <b>autonomia w pracy</b>, <b>zaangażowanie w pracę</b></td></tr>
+    </table>
+    <p class="uwaga">🪤 Trzy formy „zwiększania” są korzystne; <b>zmniejszanie utrudnień</b> wiąże się z gorszym obrazem (więcej neurotyzmu i stresu, mniej autonomii i zaangażowania). To korelacje — nie wiadomo, co jest przyczyną.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">👥</span>Koszt dla innych<small>Tims i in., 2013; 2015</small></div>
+  <div class="tresc">
+    <p>Tims i in. (2013): badani mogą <b>niechętnie przyznawać się</b> do zmniejszania wymagań stanowiących utrudnienie z obawy przed negatywną oceną — bo <b>często ktoś inny musi przejąć te wymagania</b>.</p>
+    <div class="badanie">
+      <p><b>Badanie diad pracowników</b> (Tims i in., 2015): gdy jeden pracownik w parze <b>zmniejsza wymagania stanowiące utrudnienie</b>, u drugiego <b>rosną wymagania w pracy</b> (związek dodatni).</p>
+    </div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S37">
+    <div class="section-header">
+      <div class="section-num">37</div>
+      <div class="section-header-text"><h2>Przepływ (flow) w pracy</h2><div class="src-tag">Wykład 4 · <span>Praca–życie, modele stresu, job crafting i flow</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🌊</span>Definicja<small>Csikszentmihalyi, 1975; Bakker, 2005; Salanova i in., 2006</small></div>
+  <div class="tresc">
+    <p><b>Przepływ</b> (<i>flow</i>) — <span class="zakryj">„specyficzny dynamiczny stan — <b>holistyczne odczucie</b>, które towarzyszy <b>całkowitemu zaangażowaniu w działanie</b>”</span>.</p>
+    <p><b>Przepływ w pracy</b> — <span class="zakryj"><b>krótkotrwałe</b> doświadczenie w pracy</span>, które charakteryzuje się:</p>
+    <ul>
+      <li><b>pochłonięciem</b> pracą,</li>
+      <li><b>przyjemnością</b> z pracy,</li>
+      <li><b>wewnętrzną motywacją</b> do pracy.</li>
+    </ul>
+    <p class="uwaga">🪤 <b>Flow</b> to stan <b>krótkotrwały</b> (epizod), a <b>zaangażowanie w pracę</b> — bardziej trwały stan umysłu.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔟</span>10 oznak flow</div>
+  <div class="tresc">
+    <p>Koncentracja · jasne cele · brak poczucia czasu · utrata poczucia „ja” · natychmiastowy feedback · <b>równowaga umiejętności i zadania</b> · poczucie kontroli · motywacja wewnętrzna · utrata świadomości ciała · pochłonięcie.</p>
+  </div>
+
+  <div class="haslo"><span class="ikona">📐</span>Dwa modele<small>Csikszentmihalyi, 1975; Csikszentmihalyi i LeFevre, 1989</small></div>
+  <div class="tresc">
+    <table>
+      <tr><th>Model kanału przepływu</th><th>Model fluktuacji doświadczenia</th></tr>
+      <tr><td class="zakryj">flow jest możliwy, gdy jest <b>równowaga</b> między wymaganiami zadania a zdolnościami jednostki</td><td class="zakryj">równowaga to za mało — wymagania i zdolności muszą być <b>na poziomie wyższym niż przeciętny</b> dla danej osoby</td></tr>
+    </table>
+    <p><b>Mapa stanów</b> (wyzwania × umiejętności):</p>
+    <div class="tab-wrap"><table>
+      <tr><th></th><th>Niskie umiejętności</th><th>Średnie</th><th>Wysokie umiejętności</th></tr>
+      <tr><td><b>Duże wyzwania</b></td><td>lęk</td><td>pobudzenie</td><td><b>FLOW</b></td></tr>
+      <tr><td><b>Średnie</b></td><td>niepokój</td><td>—</td><td>poczucie kontroli</td></tr>
+      <tr><td><b>Małe wyzwania</b></td><td>apatia</td><td>nuda</td><td>odprężenie</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🏅</span>Flow a poziom wykonania<small>Harris, Vine i Wilson, 2023</small></div>
+  <div class="tresc">
+    <div class="badanie">
+      <p><b>Metaanaliza 22 badań</b> ze <b>sportu i gamingu</b>: jest <b>związek</b> między odczuwanym flow a poziomem wykonania.</p>
+      <p><b>Dlaczego tam łatwiej to badać niż w pracy?</b> Łatwa <b>operacjonalizacja</b> wykonania — punkty, wygrane gry, czas maratonu.</p>
+      <p><b>Dwie możliwe ścieżki:</b> (1) flow <b>bezpośrednio zwiększa wydajność</b>; (2) flow zwiększa <b>motywację do ćwiczenia</b> i ponownego angażowania się w zadanie.</p>
+    </div>
+    <p class="uwaga">🪤 <b>Zastrzeżenie:</b> na podstawie wyników <b>trudno mówić o związku przyczynowo-skutkowym</b>.</p>
+  </div>
+</div>
+    </div>
+  </section>
+  <div class="summary-box"><h4>Podsumowanie — Wykład 4 · Praca–życie, modele stresu, job crafting i flow</h4><ul><li>Konflikt praca↔rodzina jest dwukierunkowy (COR: zachwiana wymiana zasobów); w UE 27% za dużo pracuje, 28% za mało z rodziną, 36% za mało z przyjaciółmi, 51% za mało na hobby; facylitacja — zasoby z jednej roli ułatwiają drugą; work-life balance = równowaga czasu, zaangażowania i zadowolenia.</li><li>Karasek: wysokie wymagania + niska kontrola = wysokie napięcie (depresja, wyczerpanie); Johnson dodaje wsparcie; Siegrist: wysiłek vs nagroda (zarobki, uznanie, awans), overcommitment jako moderator; JD-R: wymagania → proces energetyczny (wypalenie), zasoby → proces motywacyjny (zaangażowanie), hipotezy buforowa i radzenia sobie; nowe kierunki: zasoby osobiste, wymagania-wyzwania vs utrudnienia.</li><li>Job crafting: Wrzesniewski i Dutton (zadania, relacje, znaczenie) vs Tims (4 rodzaje w JD-R); zmniejszanie utrudnień koreluje z neurotyzmem i obciąża współpracowników; flow: pochłonięcie, przyjemność, motywacja wewnętrzna; równowaga wyzwań i umiejętności (na wysokim poziomie); metaanaliza 22 badań — związek z wykonaniem, ale bez dowodu przyczynowości.</li></ul></div>
+
+  <!-- ══════════ ŚCIĄGA PRZED TESTEM ══════════ -->
+  <div class="group-divider" id="SCIAGA">
+    <span class="group-divider-label gdl-core">📌 Ściąga przed testem</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="callout exam"><span class="ci">⚡</span><div><strong>W skrócie:</strong> Test to <b>30 pytań jednokrotnego wyboru</b> z wykładów i literatury obowiązkowej. Najczęściej mylą się <b>autorzy z koncepcjami</b> (Karasek / Johnson / Siegrist / Bakker i Demerouti; Maslach / Demerouti; Lazarus i Folkman / Hobfoll) oraz <b>liczby elementów</b> (3 symptomy vs 2, 4 rodzaje zasobów, 5 faz Horowitza, 6 źródeł wypalenia). Tu masz wszystko w jednym miejscu: <b>kto co wymyślił</b>, badania z wynikiem i zastrzeżeniem, <b>listy do policzenia</b>, liczby i <b>pary pojęć</b>, które łatwo pomylić.</div></div>
+
+  <section id="S38">
+    <div class="section-header">
+      <div class="section-num">38</div>
+      <div class="section-header-text"><h2>Kto co wymyślił</h2><div class="src-tag"><span>Ściąga przed testem</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧭</span>Definicje stresu i radzenie sobie</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Autor</th><th>Koncepcja / hasło</th></tr>
+      <tr><td><b>Janis</b></td><td>stres jako <b>bodziec</b> — zmiana w otoczeniu, która u przeciętnego człowieka wywołuje wysokie napięcie</td></tr>
+      <tr><td><b>Holmes i Rahe</b></td><td><b>Lista Stresujących Zdarzeń Życiowych</b> (43 zdarzenia, suma punktów)</td></tr>
+      <tr><td><b>Cannon</b></td><td>zakłócenie <b>homeostazy</b>; reakcja <b>„walcz lub uciekaj”</b></td></tr>
+      <tr><td><b>Selye</b></td><td><b>nieswoista reakcja</b> organizmu; nazwa <b>stresor</b>; LAS i <b>GAS</b> (alarm → odporność → wyczerpanie); <b>eustres / dystres</b></td></tr>
+      <tr><td><b>Mechanic</b></td><td>stres jako <b>reakcja dyskomfortu</b></td></tr>
+      <tr><td><b>Tomaszewski</b></td><td><b>sytuacje trudne</b>: deprywacje, przeciążenia, utrudnienia, konflikty, zagrożenia</td></tr>
+      <tr><td><b>Lazarus i Folkman</b></td><td>model <b>poznawczo-transakcyjny</b>; ocena pierwotna i wtórna; radzenie sobie na problemie vs na emocjach; radzenie sobie jako <b>proces</b> (łańcuch strategii)</td></tr>
+      <tr><td><b>Hobfoll</b></td><td>teoria <b>zachowania zasobów (COR)</b>; spirale strat i zysków; skala <b>SACS</b></td></tr>
+      <tr><td><b>Kaniasty i Norris</b></td><td>model <b>deterioracji wsparcia społecznego</b></td></tr>
+      <tr><td><b>Moos</b></td><td>klasyfikacja radzenia sobie: problem/emocje × poznawcze/behawioralne</td></tr>
+      <tr><td><b>Folkman i in. (1986)</b></td><td><b>WCQ</b> — 8 strategii</td></tr>
+      <tr><td><b>Endler i Parker</b></td><td>3 style: zadanie, emocje, <b>unikanie</b>; <b>CISS</b></td></tr>
+      <tr><td><b>Aspinwall i Taylor (1997)</b></td><td><b>proaktywne</b> radzenie sobie</td></tr>
+      <tr><td><b>Folkman</b></td><td>emocje pozytywne w stresie; radzenie sobie <b>skoncentrowane na znaczeniu</b>; model <b>dobroci dopasowania</b></td></tr>
+      <tr><td><b>Fredrickson</b></td><td>teoria <b>poszerzania i budowania</b> (pozytywne emocje)</td></tr>
+      <tr><td><b>Litzke i Schuh</b></td><td><b>5 płaszczyzn</b> objawów stresu</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🏢</span>Trauma, wypalenie, organizacja</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Autor</th><th>Koncepcja / hasło</th></tr>
+      <tr><td><b>Horowitz</b></td><td><b>5 faz</b> reakcji potraumatycznej</td></tr>
+      <tr><td><b>Holmes i in. (2009)</b></td><td><b>Tetris</b> zmniejsza liczbę flashbacków</td></tr>
+      <tr><td><b>Yerkes i Dodson (1908)</b></td><td>najwyższa efektywność przy <b>średnim</b> stresie</td></tr>
+      <tr><td><b>Maslach (i Leiter)</b></td><td>wypalenie: <b>3 symptomy</b>, <b>6 źródeł</b>; mity o wypaleniu; podejście organizacyjne</td></tr>
+      <tr><td><b>Demerouti</b></td><td>wypalenie <b>dwuczynnikowe</b>: wyczerpanie + brak zaangażowania; <b>OLBI</b></td></tr>
+      <tr><td><b>Baka i Basińska (2016)</b></td><td>polska wersja <b>OLBI</b>; wypalenie = skutek przedłużonej ekspozycji na stres</td></tr>
+      <tr><td><b>Bakker i Demerouti</b></td><td><b>zaangażowanie</b> (wigor, oddanie, pochłonięcie); model <b>JD-R</b> (2007)</td></tr>
+      <tr><td><b>Karasek</b></td><td>model <b>wymagania–kontrola</b> (DC)</td></tr>
+      <tr><td><b>Johnson</b></td><td>model <b>wymagania–kontrola–wsparcie</b> (DCS)</td></tr>
+      <tr><td><b>Siegrist</b></td><td>model <b>wysiłek–nagroda</b> (ERI); <b>overcommitment</b></td></tr>
+      <tr><td><b>LePine, Podsakoff i LePine (2005)</b></td><td>wymagania <b>wyzwania vs utrudnienia</b></td></tr>
+      <tr><td><b>Xanthopoulou i in. (2007)</b></td><td><b>zasoby osobiste</b></td></tr>
+      <tr><td><b>Wrzesniewski i Dutton (2001)</b></td><td><b>job crafting</b> — zadania, relacje, znaczenie</td></tr>
+      <tr><td><b>Tims i in. (2012)</b></td><td>job crafting w JD-R — <b>4 rodzaje</b></td></tr>
+      <tr><td><b>Greenhaus i Powell (2006)</b></td><td>model <b>ubogacenia</b> praca–rodzina (facylitacja)</td></tr>
+      <tr><td><b>Csikszentmihalyi</b></td><td><b>flow</b>; model kanału (1975), model fluktuacji (z LeFevre, 1989)</td></tr>
+    </table></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S39">
+    <div class="section-header">
+      <div class="section-num">39</div>
+      <div class="section-header-text"><h2>Badania: kto, co, wynik, zastrzeżenie</h2><div class="src-tag"><span>Ściąga przed testem</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🧪</span>Wszystkie badania z wykładów</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Badanie</th><th>Co zrobiono</th><th>Wynik</th><th>Zastrzeżenie / wniosek</th></tr>
+      <tr><td><b>Miller i Mangan</b></td><td>osoby poszukujące (I) i unikające (U) informacji dostały informacje dokładne albo skąpe</td><td>I lepiej przy dokładnych, U lepiej przy skąpych</td><td>liczy się <b>dopasowanie</b> do stylu</td></tr>
+      <tr><td><b>Folkman — partnerzy chorych na AIDS</b></td><td>opiekunowie partnerów chorujących na AIDS</td><td>depresja podwyższona do 3 lat po śmierci partnera, ale nastrój pozytywny co najmniej tak częsty jak negatywny</td><td>emocje pozytywne i negatywne <b>współwystępują</b> w stresie</td></tr>
+      <tr><td><b>Holmes i in. (2009)</b></td><td>12 min traumatycznego filmu → 30 min → 10 min Tetrisa lub brak zadania → dzienniczek 7 dni</td><td>mniej flashbacków po Tetrisie (ok. 3 vs 7; p &lt; 0,01)</td><td>badanie laboratoryjne, film zamiast traumy, zdrowi ochotnicy — redukcja <b>symptomów</b>, nie leczenie PTSD</td></tr>
+      <tr><td><b>Lebares i in. (2021)</b></td><td>lekarze rezydenci</td><td>dni wolne planowane z wyprzedzeniem, wellness half-days, zdrowe jedzenie, komitet ds. dobrostanu</td><td>przykład <b>organizacyjnej</b> interwencji wobec wypalenia</td></tr>
+      <tr><td><b>West i in. (2021)</b></td><td>lekarze</td><td>spotkania 2 razy w tygodniu na dzielenie się doświadczeniami</td><td>interwencja organizacyjna</td></tr>
+      <tr><td><b>Rudolph i in. (2017)</b></td><td>metaanaliza job craftingu</td><td>3 formy „zwiększania” — z satysfakcją i zaangażowaniem; zmniejszanie utrudnień — dodatnio z neurotyzmem, stresem i prewencją, ujemnie z autonomią i zaangażowaniem</td><td>nie każdy job crafting jest korzystny; korelacje</td></tr>
+      <tr><td><b>Tims i in. (2015)</b></td><td>diady pracowników</td><td>gdy jeden zmniejsza utrudnienia, drugiemu rosną wymagania</td><td>job crafting ma <b>koszt dla innych</b></td></tr>
+      <tr><td><b>Harris, Vine i Wilson (2023)</b></td><td>metaanaliza 22 badań (sport, gaming)</td><td>flow wiąże się z poziomem wykonania</td><td><b>brak dowodu przyczynowości</b>; w pracy trudniej zmierzyć wykonanie</td></tr>
+    </table></div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S40">
+    <div class="section-header">
+      <div class="section-num">40</div>
+      <div class="section-header-text"><h2>Listy do policzenia</h2><div class="src-tag"><span>Ściąga przed testem</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🔢</span>Ile czego?</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Liczba</th><th>Czego</th><th>Elementy</th></tr>
+      <tr><td><b>3</b></td><td>fazy GAS (Selye)</td><td>alarm, odporność, wyczerpanie</td></tr>
+      <tr><td><b>5</b></td><td>sytuacje trudne (Tomaszewski)</td><td>deprywacje, przeciążenia, utrudnienia, konflikty, zagrożenia</td></tr>
+      <tr><td><b>3</b></td><td>oceny stresowe (Lazarus)</td><td>krzywda/strata, zagrożenie, wyzwanie</td></tr>
+      <tr><td><b>4</b></td><td>rodzaje zasobów — klasyfikacja strukturalna (Hobfoll)</td><td>materialne, osobiste, stanu, energii</td></tr>
+      <tr><td><b>3</b></td><td>kiedy stres wg COR</td><td>zagrożenie utratą, faktyczna utrata, brak zysku z inwestycji</td></tr>
+      <tr><td><b>4</b></td><td>implikacje COR</td><td>więcej zasobów = mniej podatności, spirala strat, spirala zysków, postawa defensywna</td></tr>
+      <tr><td><b>4</b></td><td>rodzaje wsparcia</td><td>instrumentalne, informacyjne, emocjonalne, oceniające</td></tr>
+      <tr><td><b>4</b></td><td>strategie Lazarusa</td><td>poszukiwanie informacji, bezpośrednie działanie, powstrzymywanie się od działania, metody intrapsychiczne</td></tr>
+      <tr><td><b>8</b></td><td>strategie WCQ</td><td>konfrontacja, dystansowanie, samokontrola, wsparcie, odpowiedzialność, ucieczka-unikanie, planowanie, pozytywne przewartościowanie</td></tr>
+      <tr><td><b>9</b></td><td>podskale SACS (Hobfoll)</td><td>asertywne, unikanie, wsparcie, ostrożne, współpraca, instynktowne, agresywne, antyspołeczne, „nie wprost”</td></tr>
+      <tr><td><b>3</b></td><td>style Endlera i Parkera</td><td>zadanie, emocje, unikanie</td></tr>
+      <tr><td><b>3</b></td><td>sposoby generowania pozytywnych emocji (Folkman)</td><td>pozytywne przewartościowanie, kontrolowalne aspekty, kreowanie pozytywnych wydarzeń</td></tr>
+      <tr><td><b>5</b></td><td>płaszczyzny objawów stresu (Litzke i Schuh)</td><td>poznawcze, emocje, wegetatywny i hormonalny, mięśniowy, zachowanie</td></tr>
+      <tr><td><b>4</b></td><td>kryteria podziału stresorów</td><td>czas, lokalizacja, kontrolowalność, nasilenie</td></tr>
+      <tr><td><b>4</b></td><td>grupy objawów PTSD (DSM-5)</td><td>odtwarzanie, unikanie, negatywne zmiany poznawcze i nastroju, zmiany w pobudzeniu</td></tr>
+      <tr><td><b>5</b></td><td>fazy Horowitza</td><td>krzyk, zaprzeczanie, intruzja, przepracowanie, zakończenie</td></tr>
+      <tr><td><b>5</b></td><td>dziedziny wzrostu potraumatycznego</td><td>wartość życia, relacje, moc osobista, nowe możliwości, rozwój duchowy</td></tr>
+      <tr><td><b>3</b></td><td>symptomy wypalenia (Maslach)</td><td>wyczerpanie, depersonalizacja/cynizm, obniżone poczucie osiągnięć</td></tr>
+      <tr><td><b>2</b></td><td>symptomy wypalenia (Demerouti)</td><td>wyczerpanie, brak zaangażowania</td></tr>
+      <tr><td><b>6</b></td><td>źródła wypalenia (Maslach)</td><td>obciążenie, brak kontroli, wynagrodzenie, brak wsparcia, brak sprawiedliwości, konflikt wartości</td></tr>
+      <tr><td><b>3</b></td><td>symptomy zaangażowania</td><td>wigor, oddanie, pochłonięcie</td></tr>
+      <tr><td><b>3</b></td><td>równowagi w work-life balance</td><td>czasowa, zaangażowania, zadowolenia</td></tr>
+      <tr><td><b>4</b></td><td>rodzaje job craftingu (Tims)</td><td>↑ zasoby strukturalne, ↑ zasoby społeczne, ↑ wymagania-wyzwania, ↓ wymagania-utrudnienia</td></tr>
+      <tr><td><b>3</b></td><td>cechy flow w pracy</td><td>pochłonięcie, przyjemność, motywacja wewnętrzna</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">📊</span>Liczby i progi</div>
+  <div class="tresc">
+    <ul>
+      <li><b>43</b> zdarzenia na liście Holmesa i Rahe’a.</li>
+      <li>PTSD: objawy <b>ponad miesiąc</b>.</li>
+      <li>Tetris: <b>12 min</b> filmu → <b>30 min</b> → <b>10 min</b> gry → <b>7 dni</b> dzienniczka.</li>
+      <li>UE: <b>27%</b> za dużo w pracy, <b>28%</b> za mało z rodziną, <b>36%</b> za mało z przyjaciółmi, <b>51%</b> za mało na hobby.</li>
+      <li>Metaanaliza flow: <b>22</b> badania.</li>
+      <li>Depresja partnerów chorych na AIDS: podwyższona <b>do 3 lat</b> po śmierci.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S41">
+    <div class="section-header">
+      <div class="section-num">41</div>
+      <div class="section-header-text"><h2>Pary pojęć, które łatwo pomylić</h2><div class="src-tag"><span>Ściąga przed testem</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🔀</span>Stres i radzenie sobie</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>A</th><th>B</th><th>Różnica</th></tr>
+      <tr><td><b>LAS</b></td><td><b>GAS</b></td><td>LAS — miejscowe, specyficzne; GAS — uogólnione, istota stresu</td></tr>
+      <tr><td><b>eustres</b></td><td><b>dystres</b></td><td>mobilizujący vs szkodliwy</td></tr>
+      <tr><td><b>ocena pierwotna</b></td><td><b>ocena wtórna</b></td><td>„czy to groźne?” vs „co mogę zrobić?”</td></tr>
+      <tr><td><b>zagrożenie</b></td><td><b>wyzwanie</b></td><td>możliwa strata (strach) vs szansa na zysk (gorliwość)</td></tr>
+      <tr><td>radzenie na <b>problemie</b></td><td>radzenie na <b>emocjach</b></td><td>funkcja instrumentalna vs regulacyjna</td></tr>
+      <tr><td><b>strategia</b></td><td><b>styl</b></td><td>sposób w danej sytuacji vs stała dyspozycja (repertuar strategii)</td></tr>
+      <tr><td>wsparcie <b>otrzymywane</b></td><td>wsparcie <b>spostrzegane</b></td><td>pomoc w przeszłości vs przekonanie o dostępności pomocy</td></tr>
+      <tr><td><b>proaktywne</b> radzenie sobie</td><td><b>reaktywne</b> radzenie sobie</td><td>przed stresorem (zapobieganie) vs po jego wystąpieniu</td></tr>
+      <tr><td><b>CISS / COPE / MBSS</b></td><td><b>WCQ / PCI / RCOPE</b></td><td>mierzą <b>styl</b> vs <b>strategie</b></td></tr>
+      <tr><td><b>PSS-10, KOS</b></td><td><b>KZŻ</b></td><td>subiektywny stres vs obiektywne zmiany życiowe</td></tr>
+      <tr><td><b>HPA → kortyzol</b></td><td><b>SAM → adrenalina</b></td><td>kora nadnerczy vs rdzeń nadnerczy</td></tr>
+      <tr><td>zasób <b>stanu</b></td><td>zasób <b>energii</b></td><td>warunek (stała praca, zdrowie) vs wymienialny (pieniądze, czas, wiedza)</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔀</span>Trauma, praca, wypalenie</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>A</th><th>B</th><th>Różnica</th></tr>
+      <tr><td><b>PTSD</b></td><td><b>wzrost potraumatyczny</b></td><td>zaburzenie po traumie vs pozytywne zmiany z prób radzenia sobie (mogą współistnieć)</td></tr>
+      <tr><td><b>absenteizm</b></td><td><b>prezenteizm</b></td><td>nieobecność vs obecność z obniżoną wydajnością</td></tr>
+      <tr><td><b>depersonalizacja</b></td><td><b>cynizm</b></td><td>klasyczna wersja (zawody pomocowe) vs zmodyfikowana (każda praca)</td></tr>
+      <tr><td>wypalenie <b>Maslach</b></td><td>wypalenie <b>Demerouti</b></td><td>3 symptomy vs 2 (bez obniżonego poczucia osiągnięć); OLBI</td></tr>
+      <tr><td><b>wypalenie</b></td><td><b>zaangażowanie</b></td><td>wyczerpanie + brak zaangażowania vs wigor + oddanie + pochłonięcie</td></tr>
+      <tr><td><b>zaangażowanie w pracę</b></td><td><b>overcommitment</b></td><td>pozytywny stan vs niezdolność do oderwania się (czynnik ryzyka w ERI)</td></tr>
+      <tr><td><b>zaangażowanie</b></td><td><b>flow</b></td><td>trwalszy stan umysłu vs krótkotrwałe doświadczenie</td></tr>
+      <tr><td><b>konflikt</b> praca–rodzina</td><td><b>facylitacja</b></td><td>jedna rola przeszkadza vs jedna rola ułatwia drugą</td></tr>
+      <tr><td>podejście <b>indywidualne</b></td><td>podejście <b>organizacyjne</b></td><td>przywraca osobę do stanu sprzed wypalenia vs zmienia środowisko, buduje zaangażowanie, działa proaktywnie</td></tr>
+    </table></div>
+  </div>
+
+  <div class="haslo"><span class="ikona">🔀</span>Modele stresu w organizacji</div>
+  <div class="tresc">
+    <div class="tab-wrap"><table>
+      <tr><th>Model</th><th>Autor</th><th>Kluczowe czynniki</th><th>Najgorsza sytuacja</th></tr>
+      <tr><td><b>DC</b></td><td>Karasek</td><td>wymagania, kontrola</td><td>wysokie wymagania + niska kontrola (<b>wysokie napięcie</b>)</td></tr>
+      <tr><td><b>DCS</b></td><td>Johnson</td><td>+ wsparcie społeczne</td><td>wysokie wymagania + niska kontrola + niskie wsparcie</td></tr>
+      <tr><td><b>ERI</b></td><td>Siegrist</td><td>wysiłek, nagroda (zarobki, uznanie, awans, pewność pracy); overcommitment</td><td>duży wysiłek + mała nagroda, zwłaszcza przy wysokim overcommitment</td></tr>
+      <tr><td><b>JD-R</b></td><td>Bakker i Demerouti</td><td>dowolne wymagania i zasoby; dwa procesy</td><td>wysokie wymagania + mało zasobów</td></tr>
+    </table></div>
+    <p class="uwaga">🪤 <b>Hipoteza buforowa</b> — zasoby łagodzą skutki wymagań; <b>hipoteza radzenia sobie</b> — wymagania wzmacniają motywujący wpływ zasobów. Nie odwrotnie!</p>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <section id="S42">
+    <div class="section-header">
+      <div class="section-num">42</div>
+      <div class="section-header-text"><h2>Typowe pułapki w pytaniach</h2><div class="src-tag"><span>Ściąga przed testem</span></div></div>
+    </div>
+    <div class="lcard ck">
+<div class="cornell">
+  <div class="haslo"><span class="ikona">🪤</span>Na co uważać</div>
+  <div class="tresc">
+    <ul>
+      <li><b>„Zawsze”, „musi”</b> — PTSD <b>nie musi</b> pojawić się po traumie; wsparcie otrzymywane <b>nie zawsze</b> pomaga; nie każdy job crafting jest korzystny.</li>
+      <li><b>Wady koncepcji</b> — każda definicja stresu ma swoje: Janis (przeciętny człowiek), Holmes i Rahe (43 zdarzenia, brak kontroli, brak drobnych trosk), Selye (niespecyficzność, automatyzm, mało danych), Mechanic (bodźce biologiczne), Lazarus i Folkman (co jest stresem, prymat oceny).</li>
+      <li><b>Kierunek wpływu</b> — w COR strata jest <b>silniejsza</b> niż zysk; w Yerkesie–Dodsonie optimum to <b>średni</b> stres, nie najniższy.</li>
+      <li><b>Korelacja ≠ przyczyna</b> — zaangażowanie, job crafting i flow są badane głównie korelacyjnie.</li>
+      <li><b>Kto jest „winny” wypalenia</b> — wykład mocno podkreśla, że to problem <b>organizacji</b> (niedopasowanie), a obwinianie człowieka to mit.</li>
+      <li><b>Pytania-przykłady</b> („Jaki to zasób?”, „Która ocena?”, „Która strategia Moosa?”) — najpierw nazwij kategorię, potem szukaj odpowiedzi.</li>
+    </ul>
+  </div>
+</div>
+    </div>
+  </section>
+  <div class="summary-box"><h4>Podsumowanie — Ściąga przed testem</h4><ul><li>Zapamiętaj pary autor–koncepcja: Selye (GAS, eustres/dystres), Lazarus i Folkman (ocena, proces), Hobfoll (COR, SACS), Kaniasty i Norris (deterioracja wsparcia), Endler i Parker (CISS), Maslach (3 symptomy, 6 źródeł), Demerouti (2 symptomy, OLBI), Karasek (DC), Johnson (DCS), Siegrist (ERI), Bakker i Demerouti (JD-R), Tims (4 rodzaje job craftingu), Csikszentmihalyi (flow).</li><li>Badania z zastrzeżeniami: Miller i Mangan (dopasowanie informacji do stylu), Folkman (emocje pozytywne przy depresji), Holmes i in. (Tetris — laboratorium), Rudolph (nie każdy job crafting), Tims 2015 (koszt dla innych), Harris i in. (flow — bez przyczynowości).</li></ul></div>
+
+  <div class="group-divider" id="lit">
+    <span class="group-divider-label gdl-lit">📚 Materiały i literatura</span>
+    <div class="group-divider-line"></div>
+  </div>
+  <div class="lcard"><ul class="alist"><li><strong>Wykład 1 · Czym jest stres? Bodziec, reakcja, relacja, zasoby:</strong> prezentacja do wykładu 1 „Stres w organizacji” (sposoby definiowania stresu, teoria zachowania zasobów); literatura cytowana na wykładzie: Heszen (2013) <i>Psychologia stresu</i>; Ogińska-Bulik, Juczyński (2010) <i>Osobowość, stres a zdrowie</i>; Terelak (2001); Łosiak (2008); Selye (1977); Lazarus i Folkman (1984); Folkman i Moskowitz (2004); Hobfoll (1998/2006) <i>Stres, kultura i społeczność</i>.</li><li><strong>Wykład 2 · Wsparcie, radzenie sobie i objawy stresu:</strong> prezentacja do wykładu 2 „Stres w organizacji” (model deterioracji wsparcia, radzenie sobie, efektywność, pomiar, symptomy); literatura cytowana na wykładzie: Hobfoll (1998/2006); Heszen (2013); Smoktunowicz, Cieślak, Żukowska (2013); Folkman i in. (1986); Hobfoll i in. (1994); Endler i Parker (1994); Folkman i Moskowitz (2004); Ogińska-Bulik (2009); Aspinwall i Taylor (1997); Strelau i in. (2005); Gruszczyńska (2007); Litzke i Schuh (2007) <i>Stres, mobbing i wypalenie zawodowe</i>.</li><li><strong>Wykład 3 · Stresory, trauma, stres w pracy i wypalenie:</strong> prezentacja do wykładu 3 „Stres w organizacji” (przyczyny i konsekwencje stresu, PTSD i wzrost potraumatyczny, stres w organizacji, wypalenie, zmęczenie, zaangażowanie); literatura cytowana na wykładzie: Heszen (2013); Ogińska-Bulik, Juczyński (2010, 2012); DSM-5; Holmes i in. (2009, 2012); Widerszal-Bazyl (2002); Litzke i Schuh (2007); Yerkes i Dodson (1908); Baka i Basińska (2016); Baka i Cieślak (2010); Schaufeli i in. (2009); Maslach i Leiter (2011) <i>Prawda o wypaleniu zawodowym</i>; Catapano i in. (2023); Lebares i in. (2021); West i in. (2021); Basińska i Wilczek-Rużyczka (2011); Stępka i Basińska (2014); Bakker i Demerouti (2008).</li><li><strong>Wykład 4 · Praca–życie, modele stresu, job crafting i flow:</strong> prezentacja do wykładu 4 „Stres w organizacji” (równowaga praca–życie, modele stresu w organizacji, przekształcanie pracy, przepływ); literatura cytowana na wykładzie: Lipińska-Grobelny (2014); Lachowska (2014); Greenhaus i Powell (2006); Schonfeld i Chang (2017) <i>Occupational Health Psychology</i>; Europejska Agencja Bezpieczeństwa i Zdrowia w Pracy; Widerszal-Bazyl (2002, 2003, 2009); Bakker i Demerouti (2007); Bakker (2005, 2011); Xanthopoulou i in. (2007); Bandura (1977, 1997, 2001); LePine, Podsakoff i LePine (2005); Wrzesniewski i Dutton (2001); Tims i in. (2012, 2013, 2015); Rudolph i in. (2017); Csikszentmihalyi (1975); Csikszentmihalyi i LeFevre (1989); Salanova i in. (2006); Harris, Vine i Wilson (2023).</li><li><strong>Ściąga przed testem:</strong> zestawienie z notatek do wykładów 1–4 (badania i koncepcje cytowane przy poszczególnych wykładach); sylabus przedmiotu (forma zaliczenia i literatura obowiązkowa).</li><li><strong>Literatura obowiązkowa (z sylabusa):</strong> Baka, Ł., Basińska, B. A. (2016). Psychometryczne właściwości polskiej wersji Oldenburskiego Kwestionariusza Wypalenia Zawodowego (OLBI). <em>Medycyna Pracy</em>, 67(1); Heszen, I. (2014). <em>Psychologia stresu</em>. PWN; Lipińska-Grobelny, A. (2014). Od konfliktu do równowagi… [w:] <em>Relacje praca–życie pozazawodowe drogą do zrównoważonego rozwoju jednostki</em>; artykuł o internetowej interwencji dla osób pracujących z ofiarami traumy (2016). <em>Medycyna Pracy</em>, 67(2); Widerszal-Bazyl, M. (2009). Pojęcie ryzyka psychospołecznego w pracy. <em>Bezpieczeństwo Pracy</em>.</li><li><strong>Literatura uzupełniająca (wybór):</strong> Bakker, A. B., Demerouti, E. (2007). The job demands-resources model: State of the art; Hobfoll, S. E. (2006). <em>Stres, kultura i społeczność</em>; Litzke, S. M., Schuh, H. (2007). <em>Stres, mobbing i wypalenie zawodowe</em>; Maslach, C., Leiter, M. P. (2011). <em>Prawda o wypaleniu zawodowym</em>; Ogińska-Bulik, N., Juczyński, Z. (2010). <em>Osobowość, stres a zdrowie</em>; Rudolph, C. W. i in. (2017). Job crafting: A meta-analysis.</li></ul></div>
+
+</main>
+</div>
+
+<!-- ── TRYB POWTÓRKI: zasłoń i sprawdź ── -->
+<style>
+  .recall-fab { position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+    display: flex; flex-direction: column; align-items: flex-end; gap: .5rem;
+    font-family: 'Segoe UI', system-ui, sans-serif; }
+  .recall-fab button { border: none; cursor: pointer; border-radius: 22px;
+    padding: .6rem 1.1rem; font-size: .85rem; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--c-head), var(--c-head2));
+    box-shadow: 0 4px 16px var(--nc-glow); transition: transform .12s, box-shadow .2s; }
+  .recall-fab button:hover { transform: translateY(-1px); box-shadow: 0 6px 22px var(--nc-glow); }
+  .recall-fab .recall-sub { display: none; gap: .4rem; }
+  body.recall-on .recall-fab .recall-sub { display: flex; }
+  .recall-fab .recall-sub button { font-size: .75rem; padding: .42rem .8rem;
+    background: #fff; color: var(--c-head); border: 1.5px solid var(--nc-border); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .recall-fab .recall-sub button:hover { background: var(--nc-dim); }
+
+  body.recall-on .recall-hide { filter: blur(6px); background: var(--nc-dim);
+    border-radius: 4px; cursor: pointer; transition: filter .12s, background .12s;
+    -webkit-user-select: none; user-select: none; }
+  body.recall-on .recall-hide:hover { filter: blur(3px); }
+  body.recall-on .recall-hide.revealed { filter: none; background: transparent;
+    cursor: default; -webkit-user-select: auto; user-select: auto; }
+
+  @media print { .recall-fab { display: none; } body.recall-on .recall-hide { filter: none; background: transparent; } }
+</style>
+
+<div class="recall-fab" id="recallFab">
+  <div class="recall-sub">
+    <button type="button" data-recall="reveal">Odsłoń wszystko</button>
+    <button type="button" data-recall="hide">Zasłoń ponownie</button>
+  </div>
+  <button type="button" data-recall="toggle" id="recallToggle">🙈 Tryb powtórki</button>
+</div>
+
+<script>
+(function () {
+  var SEL = '.content .zakryj, .content .term, .content .ltable td:not(:first-child), .content .alist li > strong, .content .nlist li > strong, .content .alist li > em, .content .value, .content .exam-badge, .content .pill, .content .qopts li.ok, .content .formula';
+  var body = document.body, on = false, prepared = false;
+  function prepare() {
+    if (prepared) return;
+    document.querySelectorAll(SEL).forEach(function (el) {
+      if (!el.closest('.recall-hide')) el.classList.add('recall-hide');
+    });
+    prepared = true;
+  }
+  function setOn(v) {
+    on = v;
+    if (on) prepare();
+    body.classList.toggle('recall-on', on);
+    document.getElementById('recallToggle').textContent = on ? '\u{1F441}️ Wyłącz powt\xf3rkę' : '\u{1F648} Tryb powt\xf3rki';
+  }
+  document.getElementById('recallFab').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var a = b.getAttribute('data-recall');
+    if (a === 'toggle') setOn(!on);
+    else if (a === 'reveal') document.querySelectorAll('.recall-hide').forEach(function (el){ el.classList.add('revealed'); });
+    else if (a === 'hide') document.querySelectorAll('.recall-hide').forEach(function (el){ el.classList.remove('revealed'); });
+  });
+  var content = document.querySelector('.content');
+  if (content) content.addEventListener('click', function (e) {
+    if (!on) return;
+    var t = e.target.closest('.recall-hide'); if (!t) return;
+    t.classList.toggle('revealed');
+  });
+})();
+</script>
+
+</body>
+</html>
