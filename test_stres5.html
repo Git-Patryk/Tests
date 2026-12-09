@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 5 — Stresory, PTSD, wzrost potraumatyczny i stres w organizacji – Stres w organizacji</title>
+<style>
+  :root {
+    --blue:   #ef4444;
+    --blue2:  #dc2626;
+    --blue3:  #fca5a5;
+    --blue4:  #fee2e2;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fffafa;
+    --border: #f3dcdc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #fef2f2;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #991b1b 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(220,38,38,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #fef2f2;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #fecaca;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #991b1b; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(220,38,38,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #fef2f2; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #991b1b; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(220,38,38,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #991b1b, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(220,38,38,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #991b1b; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="stres-testy.html">← Wróć do listy testów</a>
+  <h1>🧯 Stres w organizacji</h1>
+  <p>Test 5 · 22 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">STRESORY I TRAUMA</div>
+    <h2>Test 5 — Stresory, PTSD, wzrost potraumatyczny i stres w organizacji</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (30 pytań jednokrotnego wyboru). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>kryteria podziału stresorów (czas, lokalizacja, kontrolowalność, nasilenie), PTSD (definicja, DSM-5, objawy, czas, mechanizmy), fazy Horowitza, wzrost potraumatyczny i jego dziedziny, badanie z Tetrisem (Holmes i in., 2009), konsekwencje stresu dla organizacji, absenteizm i prezenteizm, źródła stresu w pracy, prawo Yerkesa–Dodsona, stres w pracy a zdrowie</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>22 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 22</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/22</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Nieuleczalna choroba i nieudane małżeństwo to według kryterium czasu stresory:", "opts": [{"t": "przewlekłe", "c": true}, {"t": "ograniczone w czasie", "c": false}, {"t": "wewnętrzne", "c": false}, {"t": "słabe", "c": false}], "exp": "Czas: ograniczone (np. egzamin) vs przewlekłe (stres chroniczny)."},
+  {"q": "Konflikt motywacyjny to według kryterium lokalizacji stresor:", "opts": [{"t": "wewnętrzny", "c": true}, {"t": "zewnętrzny", "c": false}, {"t": "przewlekły", "c": false}, {"t": "traumatyczny", "c": false}], "exp": "Wewnętrzne: charakterystyka osobowości, konflikt motywacyjny; zewnętrzne — z otoczenia."},
+  {"q": "Czym jest iluzja kontroli w podziale kontrolowalności stresorów?", "opts": [{"t": "subiektywnym spostrzeganiem kontroli instrumentalnej", "c": true}, {"t": "obiektywną kontrolą instrumentalną", "c": false}, {"t": "faktyczną, obiektywnie sprawdzalną przewidywalnością stresora", "c": false}, {"t": "brakiem kontroli nad sytuacją", "c": false}], "exp": "Subiektywna dziedzina behawioralna: spostrzeganie kontroli instrumentalnej (iluzja kontroli); subiektywna poznawcza: przewidywalność spostrzegana."},
+  {"q": "Kłótnie w rodzinie i wzrost ceny paliwa to według kryterium nasilenia:", "opts": [{"t": "codzienne utrapienia (słabe stresory)", "c": true}, {"t": "wydarzenia życiowe (umiarkowane stresory)", "c": false}, {"t": "wydarzenia traumatyczne (silne stresory)", "c": false}, {"t": "stresory wewnętrzne (konflikt motywów)", "c": false}], "exp": "Słabe — codzienne utrapienia; umiarkowane — wydarzenia życiowe (Holmes i Rahe); silne — traumatyczne."},
+  {"q": "Jak zdefiniowano PTSD na wykładzie?", "opts": [{"t": "reakcja na sytuacje traumatyczne wzbudzające silne emocje", "c": true}, {"t": "przewlekły stres wynikający z przeciążenia pracą i konfliktu roli", "c": false}, {"t": "trwała zmiana osobowości po długotrwałej chorobie", "c": false}, {"t": "zaburzenie pojawiające się zawsze po stresorze traumatycznym", "c": false}], "exp": "PTSD (Ogińska-Bulik, Juczyński) — reakcja na traumę; może, ale nie musi się pojawić."},
+  {"q": "Czy PTSD zawsze pojawia się po stresorze traumatycznym?", "opts": [{"t": "Nie, może, ale nie musi się pojawić", "c": true}, {"t": "Tak, u każdej osoby po traumie", "c": false}, {"t": "Tak, ale dopiero po roku", "c": false}, {"t": "Nie, pojawia się tylko u żołnierzy po walce", "c": false}], "exp": "To typowa pułapka: PTSD może, ale nie musi wystąpić."},
+  {"q": "Jak nazywano objawy żołnierzy z okopów I wojny światowej?", "opts": [{"t": "shell shock", "c": true}, {"t": "burnout", "c": false}, {"t": "flashback", "c": false}, {"t": "battle stress syndrome", "c": false}], "exp": "Shell — pocisk artyleryjski; tak nazywano objawy przypominające PTSD."},
+  {"q": "Która z wymienionych NIE jest grupą objawów PTSD w DSM-5?", "opts": [{"t": "nadmierne zaangażowanie w pracę", "c": true}, {"t": "odtwarzanie zdarzenia", "c": false}, {"t": "unikanie", "c": false}, {"t": "zmiany w pobudzeniu i reaktywności", "c": false}], "exp": "Cztery grupy: odtwarzanie, unikanie, negatywne zmiany poznawcze i nastroju, zmiany w pobudzeniu i reaktywności."},
+  {"q": "Jak długo muszą trwać objawy, by rozpoznać PTSD?", "opts": [{"t": "ponad miesiąc", "c": true}, {"t": "ponad tydzień", "c": false}, {"t": "ponad pół roku", "c": false}, {"t": "ponad trzy dni", "c": false}], "exp": "Diagnoza PTSD: objawy trwają ponad miesiąc."},
+  {"q": "Jakie dwa mechanizmy rozwoju PTSD wymieniono na wykładzie?", "opts": [{"t": "neurologiczny i psychologiczny", "c": true}, {"t": "genetyczny i społeczny", "c": false}, {"t": "poznawczy i behawioralny", "c": false}, {"t": "hormonalny i immunologiczny", "c": false}], "exp": "Dwa mechanizmy rozwoju PTSD: neurologiczny i psychologiczny."},
+  {"q": "Jaka jest kolejność faz reakcji potraumatycznej według Horowitza?", "opts": [{"t": "krzyk → zaprzeczanie → intruzja → przepracowanie → zakończenie", "c": true}, {"t": "zaprzeczanie → krzyk → przepracowanie → intruzja → zakończenie", "c": false}, {"t": "intruzja → krzyk → zaprzeczanie → zakończenie → przepracowanie", "c": false}, {"t": "krzyk → intruzja → zaprzeczanie → zakończenie → przepracowanie", "c": false}], "exp": "Horowitz: krzyk, zaprzeczanie, intruzja, przepracowanie, zakończenie."},
+  {"q": "Powracające myśli, emocje i obrazy związane z traumą to w modelu Horowitza faza:", "opts": [{"t": "intruzji", "c": true}, {"t": "zaprzeczania", "c": false}, {"t": "krzyku", "c": false}, {"t": "przepracowania", "c": false}], "exp": "Faza intruzji; przepracowanie to tworzenie lub rewizja schematów."},
+  {"q": "Skąd według definicji bierze się wzrost potraumatyczny (PTG)?", "opts": [{"t": "z prób poradzenia sobie z następstwami traumy", "c": true}, {"t": "bezpośrednio z samego zdarzenia traumatycznego", "c": false}, {"t": "z leczenia farmakologicznego PTSD", "c": false}, {"t": "z zapomnienia o traumatycznym zdarzeniu", "c": false}], "exp": "PTG — pozytywne zmiany w wyniku prób radzenia sobie z traumą, nie z samej traumy."},
+  {"q": "Która z wymienionych NIE należy do pięciu dziedzin wzrostu potraumatycznego?", "opts": [{"t": "wyższe zarobki", "c": true}, {"t": "rozwój duchowy", "c": false}, {"t": "większe poczucie mocy osobistej", "c": false}, {"t": "cieplejsze relacje z innymi", "c": false}], "exp": "Dziedziny: wartość życia i priorytety, relacje, moc osobista, nowe możliwości, rozwój duchowy."},
+  {"q": "Co sprawdzało badanie Holmes i in. (2009) z grą Tetris?", "opts": [{"t": "czy gra zmniejsza liczbę natrętnych wspomnień po traumatycznym filmie", "c": true}, {"t": "czy długie granie w gry komputerowe wywołuje u graczy objawy PTSD", "c": false}, {"t": "czy gra poprawia pamięć roboczą u osób z depresją", "c": false}, {"t": "czy gra zwiększa poziom kortyzolu po stresie", "c": false}], "exp": "12 min traumatycznego filmu → 30 min przerwy → 10 min Tetrisa albo brak zadania → 7 dni dzienniczka flashbacków."},
+  {"q": "Ile flashbacków w tygodniu mieli mniej więcej gracze w Tetris w porównaniu z grupą bez zadania?", "opts": [{"t": "ok. 3 wobec ok. 7", "c": true}, {"t": "ok. 7 wobec ok. 3", "c": false}, {"t": "ok. 1 wobec ok. 10", "c": false}, {"t": "tyle samo w obu grupach", "c": false}], "exp": "Gracze mieli istotnie mniej flashbacków (ok. 3 vs 7; p < 0,01)."},
+  {"q": "Dlaczego Tetris zmniejszał liczbę flashbacków?", "opts": [{"t": "bo zajmuje zasoby wzrokowo-przestrzenne potrzebne do utrwalenia obrazów traumy", "c": true}, {"t": "bo wywołuje silne emocje pozytywne, które wypierają lęk i smutek po filmie", "c": false}, {"t": "bo uczy kontroli nad sytuacją i zmniejsza bezradność", "c": false}, {"t": "bo obniża poziom kortyzolu we krwi uczestników", "c": false}], "exp": "Wspomnienia traumy są obrazowe; Tetris angażuje te same zasoby, gdy wspomnienie się utrwala."},
+  {"q": "Jakie jest główne zastrzeżenie do badania z Tetrisem?", "opts": [{"t": "to laboratorium ze zdrowymi ochotnikami i filmem zamiast prawdziwej traumy", "c": true}, {"t": "badanie objęło tylko osoby z rozpoznanym PTSD po prawdziwej traumie, bez grupy porównawczej", "c": false}, {"t": "nie było grupy kontrolnej bez zadania", "c": false}, {"t": "wynik dotyczył wyłącznie dzieci", "c": false}], "exp": "Mówimy o redukcji symptomów, nie o leczeniu PTSD."},
+  {"q": "Czym jest prezenteizm?", "opts": [{"t": "obecnością w pracy z obniżoną wydajnością", "c": true}, {"t": "nieobecnością w pracy z powodu choroby", "c": false}, {"t": "zwiększoną liczbą wypadków przy pracy", "c": false}, {"t": "odchodzeniem pracowników z firmy", "c": false}], "exp": "Absenteizm — nieobecność; prezenteizm — obecność bez pełnej wydajności (np. chory lub wyczerpany)."},
+  {"q": "Co mówi prawo Yerkesa–Dodsona?", "opts": [{"t": "najwyższa efektywność występuje przy średnim natężeniu stresu", "c": true}, {"t": "najwyższa efektywność występuje przy całkowitym braku stresu i presji", "c": false}, {"t": "efektywność rośnie wraz z każdym wzrostem stresu", "c": false}, {"t": "stres nie ma związku z efektywnością działania", "c": false}], "exp": "Za mało stresu — słabe działanie; optimum przy średnim; dalej zmęczenie, wyczerpanie, choroba, załamanie."},
+  {"q": "Który skutek zdrowotny przewlekłych stresorów w pracy wymieniono na wykładzie?", "opts": [{"t": "wyższe ryzyko choroby wieńcowej", "c": true}, {"t": "niższe ciśnienie rozkurczowe", "c": false}, {"t": "spadek poziomu cholesterolu", "c": false}, {"t": "rzadsze palenie papierosów", "c": false}], "exp": "Skutki: choroba wieńcowa, więcej palenia, wyższe ciśnienie i cholesterol, depresja, problemy trawienne, wypalenie."},
+  {"q": "Hałas, złe oświetlenie i zapylenie to źródła stresu w pracy w postaci bodźców:", "opts": [{"t": "fizycznych", "c": true}, {"t": "psychospołecznych", "c": false}, {"t": "wewnętrznych", "c": false}, {"t": "traumatycznych", "c": false}], "exp": "Bodźce fizyczne: hałas, oświetlenie, temperatura, zapylenie, promieniowanie; obok nich bodźce psychospołeczne."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#991b1b'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#dc2626'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#ef4444'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@ window.RECALL_DECK = {
   ],
   "hub": "swps-csr.html",
   "hubName": "Społeczna odpowiedzialność biznesu",
+  "testHref": "csr-testy.html",
   "key": "csr_recall_v1",
   "cats": [
    {

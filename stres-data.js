@@ -18,7 +18,6 @@ window.RECALL_DECK = {
   ],
   "hub": "swps-stres.html",
   "hubName": "Stres w organizacji",
-  "key": "stres_recall_v1",
   "cats": [
    {
     "id": "K1",
@@ -40,7 +39,9 @@ window.RECALL_DECK = {
     "id": "K5",
     "label": "Ściąga przed testem"
    }
-  ]
+  ],
+  "testHref": "stres-testy.html",
+  "key": "stres_recall_v1"
  },
  "cards": [
   {

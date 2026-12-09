@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 6 — Stosunki pracy i różnorodność – Społeczna odpowiedzialność biznesu</title>
+<style>
+  :root {
+    --blue:   #16a34a;
+    --blue2:  #15803d;
+    --blue3:  #86efac;
+    --blue4:  #dcfce7;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #f7fdf9;
+    --border: #d4eadb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f0fdf4;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #14532d 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(21,128,61,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f0fdf4;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #bbf7d0;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #14532d; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(21,128,61,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f0fdf4; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #14532d; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(21,128,61,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #14532d, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(21,128,61,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #14532d; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="csr-testy.html">← Wróć do listy testów</a>
+  <h1>🌱 Społeczna odpowiedzialność biznesu</h1>
+  <p>Test 6 · 21 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">STOSUNKI PRACY I RÓŻNORODNOŚĆ</div>
+    <h2>Test 6 — Stosunki pracy i różnorodność</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (35 pytań zamkniętych w 35 minut). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>co obejmuje odpowiedzialność w stosunkach pracy, pięć obowiązków pracodawcy, cztery kluczowe obszary (BHP, rozwój, work-life balance, dialog), korzyści, różnorodność i jej uzasadnienie, góra lodowa, rasa, etniczność, narodowość, intersekcjonalność (Crenshaw), inkluzywność, equity, integracja, stronniczość egoistyczna</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>21 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 21</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/21</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Co obejmuje odpowiedzialny biznes w obszarze stosunków pracy?", "opts": [{"t": "relacje z pracownikami, warunki zatrudnienia i dialog społeczny", "c": true}, {"t": "wyłącznie wysokość wynagrodzeń i premii", "c": false}, {"t": "tylko przepisy BHP obowiązujące w zakładach produkcyjnych i magazynach", "c": false}, {"t": "politykę zakupową wobec dostawców", "c": false}], "exp": "Relacje pracodawca–pracownicy, warunki zatrudnienia i wynagrodzenia, dialog społeczny i komunikacja."},
+  {"q": "Który obowiązek NIE został wymieniony wśród tego, co przedsiębiorstwo powinno zapewniać pracownikom?", "opts": [{"t": "gwarancję dożywotniego zatrudnienia", "c": true}, {"t": "legalne formy zatrudnienia", "c": false}, {"t": "wolność zrzeszania się", "c": false}, {"t": "ochronę przed dyskryminacją i mobbingiem", "c": false}], "exp": "Pięć punktów: legalne zatrudnienie, zasady wynagradzania, ochrona przed dyskryminacją i mobbingiem, wolność zrzeszania się, równe traktowanie."},
+  {"q": "Szkolenia, profilaktyka i wsparcie zdrowia psychicznego to który kluczowy obszar odpowiedzialności?", "opts": [{"t": "bezpieczeństwo i higiena pracy", "c": true}, {"t": "rozwój kapitału ludzkiego i kompetencji", "c": false}, {"t": "dialog społeczny", "c": false}, {"t": "work-life balance", "c": false}], "exp": "BHP: eliminowanie zagrożeń, szkolenia BHP, profilaktyka, wsparcie zdrowia fizycznego i psychicznego."},
+  {"q": "Mentoring i planowanie ścieżek kariery należą do obszaru:", "opts": [{"t": "rozwoju kapitału ludzkiego", "c": true}, {"t": "równowagi między życiem zawodowym a prywatnym", "c": false}, {"t": "BHP", "c": false}, {"t": "dialogu społecznego", "c": false}], "exp": "Rozwój kapitału ludzkiego: szkolenia, mentoring i coaching, ścieżki kariery, uczenie się przez całe życie."},
+  {"q": "Który przykład dotyczy work-life balance?", "opts": [{"t": "praca hybrydowa i elastyczny czas pracy", "c": true}, {"t": "konsultacje ze związkami zawodowymi", "c": false}, {"t": "szkolenia BHP", "c": false}, {"t": "programy mentoringowe", "c": false}], "exp": "Work-life balance: elastyczny czas, praca zdalna/hybrydowa, dodatkowe urlopy, wsparcie psychologiczne."},
+  {"q": "Która forma NIE była wymieniona jako forma dialogu społecznego w firmie?", "opts": [{"t": "audyt finansowy", "c": true}, {"t": "konsultacje", "c": false}, {"t": "badania opinii pracowników", "c": false}, {"t": "spotkania informacyjne", "c": false}], "exp": "Formy dialogu: konsultacje, badania opinii, spotkania informacyjne, współpraca ze związkami zawodowymi."},
+  {"q": "Co oznacza partycypacja pracownicza?", "opts": [{"t": "udział pracowników w podejmowaniu decyzji", "c": true}, {"t": "udział pracowników w zyskach firmy", "c": false}, {"t": "obowiązkowy udział w szkoleniach", "c": false}, {"t": "udział pracowników w wolontariacie organizowanym przez firmę", "c": false}], "exp": "Partycypacja — pracownicy biorą udział w decyzjach (np. przez konsultacje)."},
+  {"q": "Która z wymienionych jest korzyścią z odpowiedzialnych stosunków pracy?", "opts": [{"t": "ograniczenie absencji i rotacji kadr", "c": true}, {"t": "zwolnienie z obowiązku BHP", "c": false}, {"t": "brak potrzeby rekrutacji zewnętrznej", "c": false}, {"t": "niższe podatki od wynagrodzeń", "c": false}], "exp": "Korzyści: motywacja, mniej absencji i rotacji, wizerunek pracodawcy, łatwiej o talenty, produktywność, przewaga."},
+  {"q": "Jak wykład definiuje różnorodność (diversity)?", "opts": [{"t": "wszystkie cechy, atrybuty i doświadczenia odróżniające osobę od innych", "c": true}, {"t": "zatrudnianie osób z różnych krajów w jednym zespole", "c": false}, {"t": "równą liczbę kobiet i mężczyzn na każdym stanowisku i szczeblu kierowniczym", "c": false}, {"t": "różne formy umów o pracę w firmie", "c": false}], "exp": "Różnorodność to wszystkie cechy, atrybuty i doświadczenia, które odróżniają daną osobę od innych."},
+  {"q": "Który z wymienionych NIE był powodem, dla którego różnorodność jest pożądana w biznesie?", "opts": [{"t": "obniża koszty wynagrodzeń", "c": true}, {"t": "różnorodność pracowników daje różnorodność pomysłów", "c": false}, {"t": "klienci są zróżnicowaną grupą", "c": false}, {"t": "produkty trzeba dostosować do różnorodnych konsumentów", "c": false}], "exp": "Trzy powody z wykładu: różnorodność pomysłów, zróżnicowani klienci, dopasowanie produktów do rosnącej grupy różnorodnych konsumentów."},
+  {"q": "Która cecha w modelu góry lodowej leży POD linią wody?", "opts": [{"t": "wartości osobiste", "c": true}, {"t": "wiek", "c": false}, {"t": "płeć", "c": false}, {"t": "wygląd fizyczny", "c": false}], "exp": "Nad wodą: wiek, płeć, wygląd, rasa/etniczność, sprawność. Pod wodą m.in. wartości, religia, orientacja, doświadczenia, styl myślenia."},
+  {"q": "Co obrazuje model góry lodowej różnorodności?", "opts": [{"t": "że większość różnic między ludźmi nie jest widoczna na pierwszy rzut oka", "c": true}, {"t": "że różnorodność dotyczy przede wszystkim kadry zarządzającej i rad nadzorczych", "c": false}, {"t": "że cechy widoczne są ważniejsze niż niewidoczne", "c": false}, {"t": "że różnorodność maleje z wiekiem pracowników", "c": false}], "exp": "Różnorodność obejmuje tożsamość widoczną i niewidoczną; większość leży pod wodą."},
+  {"q": "Do czego odnosi się pojęcie rasy według wykładu?", "opts": [{"t": "do cech fizycznych, np. koloru skóry", "c": true}, {"t": "do wspólnego języka, tradycji i obyczajów", "c": false}, {"t": "do obywatelstwa danego państwa", "c": false}, {"t": "do wyznawanej religii", "c": false}], "exp": "Rasa — cechy fizyczne (kolor skóry, kształt włosów, cechy twarzy); etniczność — wspólne pochodzenie kulturowe."},
+  {"q": "Do czego odnosi się etniczność?", "opts": [{"t": "do wspólnego pochodzenia kulturowego: języka, tradycji, religii", "c": true}, {"t": "do koloru skóry i kształtu włosów", "c": false}, {"t": "do obywatelstwa wpisanego w paszporcie", "c": false}, {"t": "do miejsca urodzenia rodziców", "c": false}], "exp": "Etniczność to wspólne pochodzenie kulturowe; jedna grupa etniczna może obejmować osoby o różnym wyglądzie."},
+  {"q": "Dlaczego rasę nazywa się konstruktem społecznym?", "opts": [{"t": "bo biologiczne różnice między ludźmi są bardzo niewielkie", "c": true}, {"t": "bo jako kategoria została wprowadzona do przepisów prawa dopiero w XX wieku", "c": false}, {"t": "bo dotyczy wyłącznie osób w jednym kraju", "c": false}, {"t": "bo zależy od obywatelstwa", "c": false}], "exp": "Biologiczne różnice są minimalne; pojęcie rasy ma charakter bardziej społeczny niż genetyczny."},
+  {"q": "Kto wprowadził pojęcie intersekcjonalności?", "opts": [{"t": "Kimberlé Crenshaw", "c": true}, {"t": "Archie Carroll", "c": false}, {"t": "Christina Maslach", "c": false}, {"t": "Nancy Lee", "c": false}], "exp": "Kimberlé Crenshaw, profesor prawa — by wyjaśnić, jak aspekty dyskryminacji nakładają się na płeć."},
+  {"q": "Czym jest intersekcjonalność?", "opts": [{"t": "teorią o tym, jak nakładające się tożsamości dają przywileje lub nierówności", "c": true}, {"t": "metodą rekrutacji, w której kandydata ocenia jednocześnie kilka działów firmy", "c": false}, {"t": "zasadą równej liczby osób w każdej grupie", "c": false}, {"t": "podziałem pracowników według stanowisk", "c": false}], "exp": "Intersekcjonalność — nakładanie się tożsamości społecznych skutkuje różnymi przywilejami lub nierównościami."},
+  {"q": "Jak wykład definiuje inkluzywność?", "opts": [{"t": "środowisko szanujące wyjątkowość każdej osoby i wspierające przynależność", "c": true}, {"t": "zatrudnianie osób z niepełnosprawnością w określonym ustawowo procencie wszystkich etatów", "c": false}, {"t": "równe wynagrodzenie na tych samych stanowiskach", "c": false}, {"t": "włączanie klientów w projektowanie produktów", "c": false}], "exp": "Inkluzywność — każdy czuje się szanowany i czuje, że należy, by wnieść swój najlepszy wkład."},
+  {"q": "Co w kontekście różnorodności oznacza „equity” (na wykładzie: „kapitał własny”)?", "opts": [{"t": "sprawiedliwy dostęp, możliwości i awans dla wszystkich", "c": true}, {"t": "wartość majątku firmy po odjęciu zobowiązań", "c": false}, {"t": "udział pracowników w akcjach spółki", "c": false}, {"t": "równą liczbę osób z każdej grupy społecznej w zarządzie i radzie nadzorczej", "c": false}], "exp": "Equity = równość szans (sprawiedliwe traktowanie, dostęp, możliwości, awans, eliminowanie różnic). „Kapitał własny” to błędne tłumaczenie."},
+  {"q": "Co według podsumowania wykładu odblokowuje korzyści płynące z różnorodności?", "opts": [{"t": "integracja tworząca poczucie przynależności", "c": true}, {"t": "liczba osób z różnych grup w zespole", "c": false}, {"t": "system kar za dyskryminację", "c": false}, {"t": "raportowanie wskaźników różnorodności", "c": false}], "exp": "Integracja jest kluczem, który odblokowuje korzyści z różnorodności."},
+  {"q": "Czym jest stronniczość egoistyczna (self-serving bias)?", "opts": [{"t": "przypisywaniem sukcesów sobie, a porażek okolicznościom", "c": true}, {"t": "faworyzowaniem kandydatów z własnej uczelni", "c": false}, {"t": "ocenianiem innych osób surowiej niż siebie samego w testach i rekrutacji", "c": false}, {"t": "zawyżaniem cen dla klientów z zagranicy", "c": false}], "exp": "Self-serving bias: sukcesy — moja zasługa, porażki — wina innych/okoliczności. Może szkodzić wynikom firmy."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#14532d'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#15803d'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#16a34a'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

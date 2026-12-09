@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 5 — Środowisko, łańcuch dostaw i greenwashing – Społeczna odpowiedzialność biznesu</title>
+<style>
+  :root {
+    --blue:   #16a34a;
+    --blue2:  #15803d;
+    --blue3:  #86efac;
+    --blue4:  #dcfce7;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #f7fdf9;
+    --border: #d4eadb;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f0fdf4;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #14532d 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(21,128,61,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f0fdf4;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #bbf7d0;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #14532d; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(21,128,61,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f0fdf4; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #14532d; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(21,128,61,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #14532d, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(21,128,61,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #14532d; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="csr-testy.html">← Wróć do listy testów</a>
+  <h1>🌱 Społeczna odpowiedzialność biznesu</h1>
+  <p>Test 5 · 23 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">ŚRODOWISKO I GREENWASHING</div>
+    <h2>Test 5 — Środowisko, łańcuch dostaw i greenwashing</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (35 pytań zamkniętych w 35 minut). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>luka między oczekiwaniami a zaangażowaniem firm, odpowiedzialny łańcuch dostaw, łańcuch kawy, IKEA i IWAY (model schodów), organizacja procesu dostaw, cztery obszary ochrony środowiska, greenwashing i jego odmiany, dlaczego szkodzi i jak go rozpoznać, regulacje UE</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>23 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 23</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/23</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Co według wykresu z wykładu dzieje się z czasem z oczekiwaniami społecznymi wobec firm?", "opts": [{"t": "rosną szybciej niż faktyczne zaangażowanie firm", "c": true}, {"t": "maleją, bo firmy przejmują rolę państwa", "c": false}, {"t": "rosną równo z zaangażowaniem firm", "c": false}, {"t": "pozostają stałe od lat 60.", "c": false}], "exp": "Linia oczekiwań rośnie szybciej niż linia faktycznego zaangażowania; rosnąca luka to problem społeczny."},
+  {"q": "Jak nazwano na wykładzie lukę między oczekiwaniami społecznymi a zaangażowaniem firm?", "opts": [{"t": "problem społeczny", "c": true}, {"t": "ryzyko regulacyjne", "c": false}, {"t": "koszt alternatywny", "c": false}, {"t": "deficyt ESG", "c": false}], "exp": "Luka między liniami opisana jest jako „problem społeczny”."},
+  {"q": "Które podejście odpowiada MINIMUM zaangażowania społecznego firmy?", "opts": [{"t": "działanie zorientowane na akcjonariuszy", "c": true}, {"t": "działanie zgodne z teorią interesariuszy", "c": false}, {"t": "działanie oparte na normie ISO 26000", "c": false}, {"t": "działanie zgodne z modelem Ackermana", "c": false}], "exp": "Minimum — akcjonariusze (Friedman); maksimum — interesariusze (na wykładzie omyłkowo podpisane „akcjonariuszy”)."},
+  {"q": "Który z wymienionych NIE jest obszarem odpowiedzialnego łańcucha dostaw?", "opts": [{"t": "praktyki w zakresie promocji sprzedaży", "c": true}, {"t": "praktyki etyczne", "c": false}, {"t": "praktyki w zakresie BHP", "c": false}, {"t": "praktyki nawiązywania relacji ze społeczeństwem", "c": false}], "exp": "Obszary: organizacja procesu, etyka, środowisko, prawa człowieka i warunki pracy, BHP, relacje ze społeczeństwem."},
+  {"q": "Na którym etapie łańcucha dostaw kawy znajdują się „godziwe warunki pracy”?", "opts": [{"t": "na plantacji", "c": true}, {"t": "przy paleniu kawy", "c": false}, {"t": "w kawiarni", "c": false}, {"t": "w transporcie", "c": false}], "exp": "Plantacja: odpowiedzialne pozyskiwanie surowców, ochrona zasobów wodnych, godziwe warunki pracy."},
+  {"q": "Na którym etapie łańcucha kawy wymieniono redukcję emisji CO₂ i efektywność energetyczną?", "opts": [{"t": "przetwarzanie i palenie kawy", "c": true}, {"t": "konsument i recykling", "c": false}, {"t": "sklep i kawiarnia", "c": false}, {"t": "plantacja kawy", "c": false}], "exp": "Przetwarzanie i palenie: efektywność energetyczna, ograniczenie odpadów, redukcja emisji CO₂."},
+  {"q": "Wykorzystanie fusów jako kompostu to działanie na etapie:", "opts": [{"t": "konsumenta i recyklingu", "c": true}, {"t": "transportu i dystrybucji", "c": false}, {"t": "przetwarzania i palenia", "c": false}, {"t": "plantacji", "c": false}], "exp": "Konsument i recykling: segregacja odpadów, recykling opakowań, fusy jako kompost."},
+  {"q": "Która cecha NIE była źródłem przewagi IKEA w negocjacjach z dostawcami?", "opts": [{"t": "najniższe ceny surowców w branży", "c": true}, {"t": "dominująca pozycja w łańcuchach dostaw", "c": false}, {"t": "bycie właścicielem marki", "c": false}, {"t": "doświadczenie w pracy z CSR w łańcuchach dostaw", "c": false}], "exp": "Źródła przewagi: doświadczenie z CSR, dominująca pozycja, specjalizacja w dobrach konsumpcyjnych, własna marka."},
+  {"q": "Czym jest IWAY?", "opts": [{"t": "kodeksem postępowania IKEA wobec dostawców", "c": true}, {"t": "raportem ESG grupy IKEA", "c": false}, {"t": "fundacją charytatywną IKEA", "c": false}, {"t": "programem lojalnościowym z rabatami dla stałych klientów IKEA", "c": false}], "exp": "IWAY = The IKEA Way on Purchasing Home Furnishing Products — wymagania wobec dostawców."},
+  {"q": "W którym roku IKEA formalnie przedstawiła IWAY wszystkim dostawcom?", "opts": [{"t": "w 2000", "c": true}, {"t": "w 1995", "c": false}, {"t": "w 2010", "c": false}, {"t": "w 1984", "c": false}], "exp": "Po ok. 2 latach prac z kontrahentami IKEA ogłosiła IWAY w 2000 r."},
+  {"q": "Kto stoi na czele Rady IWAY?", "opts": [{"t": "Prezes Grupy IKEA", "c": true}, {"t": "przedstawiciel dostawców", "c": false}, {"t": "niezależny audytor zewnętrzny", "c": false}, {"t": "dyrektor ds. marketingu", "c": false}], "exp": "Tworząc IWAY, IKEA powołała Radę IWAY z Prezesem Grupy na czele."},
+  {"q": "Ile stopni i ile obszarów ma model schodów IKEA?", "opts": [{"t": "4 stopnie, 3 obszary", "c": true}, {"t": "3 stopnie, 4 obszary", "c": false}, {"t": "5 stopni, 2 obszary", "c": false}, {"t": "4 stopnie, 6 obszarów", "c": false}], "exp": "Czterostopniowe podejście w trzech obszarach: środowisko zewnętrzne, warunki socjalne i pracy, produkty drewniane."},
+  {"q": "Którego obszaru dotyczy model schodów IKEA tylko u części dostawców?", "opts": [{"t": "produktów drewnianych", "c": true}, {"t": "środowiska zewnętrznego", "c": false}, {"t": "warunków socjalnych i pracy", "c": false}, {"t": "transportu morskiego", "c": false}], "exp": "Obszar „produkty drewniane” dotyczy tylko dostawców wyrobów z drewna."},
+  {"q": "Która z wymienionych NIE należy do czterech obszarów ochrony środowiska z wykładu?", "opts": [{"t": "sponsoring wydarzeń lokalnych", "c": true}, {"t": "edukacja ekologiczna", "c": false}, {"t": "redukcja emisji i śladu węglowego", "c": false}, {"t": "zrównoważone zarządzanie zasobami", "c": false}], "exp": "Cztery obszary: zasoby, emisje i ślad węglowy, edukacja ekologiczna, ekologiczne produkty i procesy."},
+  {"q": "Z jakich słów powstało określenie „greenwashing”?", "opts": [{"t": "green i whitewashing", "c": true}, {"t": "green i washing machine", "c": false}, {"t": "greed i washing", "c": false}, {"t": "green i brainwashing", "c": false}], "exp": "Green (zielony) + whitewashing (wybielanie, tuszowanie)."},
+  {"q": "Co jest istotą greenwashingu?", "opts": [{"t": "pozory ekologii bez istotnej zmiany modelu biznesowego", "c": true}, {"t": "finansowanie ekologii z budżetu marketingu", "c": false}, {"t": "stosowanie certyfikatów Ecolabel i FSC", "c": false}, {"t": "publikowanie raportów według standardu GRI", "c": false}], "exp": "Greenwashing to pozorne działania proekologiczne; firma nie zmienia nic istotnego w modelu biznesowym."},
+  {"q": "Wspólne deklaracje branżowe bez konkretnych działań to:", "opts": [{"t": "greencrowding", "c": true}, {"t": "greenrinsing", "c": false}, {"t": "greenlighting", "c": false}, {"t": "green hushing", "c": false}], "exp": "Greencrowding — chowanie się w tłumie: deklaracje branżowe bez działań."},
+  {"q": "Zmienianie celów ESG, zanim zostaną osiągnięte, to:", "opts": [{"t": "greenrinsing", "c": true}, {"t": "greencrowding", "c": false}, {"t": "greenlighting", "c": false}, {"t": "whitewashing", "c": false}], "exp": "Greenrinsing — „wypłukiwanie” celów, zanim zostaną osiągnięte."},
+  {"q": "Linia lotnicza głośno promuje posadzenie 1000 drzew, nie zmieniając nic we flocie. To:", "opts": [{"t": "greenlighting", "c": true}, {"t": "greenrinsing", "c": false}, {"t": "greencrowding", "c": false}, {"t": "compliance", "c": false}], "exp": "Greenlighting — drobna inicjatywa odwraca uwagę od szkodliwego modelu biznesowego."},
+  {"q": "Dlaczego hasło „100% naturalny” bywa greenwashingiem?", "opts": [{"t": "naturalne składniki nie mówią nic o wpływie na środowisko", "c": true}, {"t": "bo naturalne produkty są zakazane w UE", "c": false}, {"t": "bo hasło wymaga certyfikatu ISO 26000", "c": false}, {"t": "bo dotyczy tylko kosmetyków", "c": false}], "exp": "Produkt może mieć kilka naturalnych składników bez związku z wpływem na środowisko; brak dowodów i certyfikatów."},
+  {"q": "Który z wymienionych NIE jest powodem, dla którego greenwashing jest niebezpieczny?", "opts": [{"t": "obniża ceny produktów ekologicznych", "c": true}, {"t": "podważa zaufanie do CSR", "c": false}, {"t": "zniekształca rynek", "c": false}, {"t": "może prowadzić do sankcji", "c": false}], "exp": "Trzy powody: podważa zaufanie do CSR, zniekształca rynek (wypiera uczciwe firmy), grozi sankcjami z regulacji UE."},
+  {"q": "Jak według wykładu odróżnić rzetelne CSR od greenwashingu?", "opts": [{"t": "sprawdzić dane, uznane certyfikaty i spójność w całym łańcuchu", "c": true}, {"t": "sprawdzić, czy opakowanie ma zielony kolor i liście", "c": false}, {"t": "porównać ceny z produktami konkurencji", "c": false}, {"t": "zapytać sprzedawcę w sklepie", "c": false}], "exp": "Weryfikacja danych (cele, wskaźniki, raporty ESG), uznanych certyfikatów (ISO 14001, Ecolabel, GRI) i spójności działań."},
+  {"q": "Która z wymienionych regulacji wprowadza obowiązkowe raportowanie ESG dla dużych firm w UE?", "opts": [{"t": "dyrektywa CSRD", "c": true}, {"t": "norma ISO 26000", "c": false}, {"t": "model schodów IWAY", "c": false}, {"t": "standard ISO 9001", "c": false}], "exp": "CSRD (2022) — raportowanie zrównoważonego rozwoju według standardów ESRS; ISO 26000 to dobrowolny przewodnik."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#14532d'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#15803d'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#16a34a'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>
