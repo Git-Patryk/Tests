@@ -50,11 +50,11 @@ window.RECALL_DECK = {
    },
    {
     "id": "K8",
-    "label": "W8–9 · AI, personalizacja, segmentacja i targetowanie"
+    "label": "W8–9 · AI, personalizacja, Big Data i segmentacja"
    },
    {
     "id": "K9",
-    "label": "W10 · Analityka, prawo, etyka i CSR"
+    "label": "W10 · Etyka, CSR i kampanie społeczne"
    },
    {
     "id": "K10",
@@ -912,95 +912,137 @@ window.RECALL_DECK = {
   {
    "id": "K8-1",
    "sec": "K8",
-   "f": "Jakie technologie wykorzystano w kampanii Lexusa „Driven by Intuition”?",
-   "b": "Scenariusz spotu wygenerowała AI (IBM Watson, uczenie maszynowe) na podstawie ok. 15 lat nagradzanych reklam; film zrealizowali ludzie."
+   "f": "Co było nowatorskie w kampanii Lexusa „Driven by Intuition”?",
+   "b": "Scenariusz spotu w całości napisała AI (IBM Watson), ucząc się na nagradzanych reklamach dóbr luksusowych i danych o mechanizmach emocjonalnych; wyreżyserował go laureat Oscara."
   },
   {
    "id": "K8-2",
    "sec": "K8",
-   "f": "Wymień 3 różnice między reklamą tradycyjną a nowoczesną.",
-   "b": "Masowość vs personalizacja; jednokierunkowość vs interaktywność; opóźniony pomiar vs śledzenie wyników w czasie rzeczywistym."
+   "f": "Czym różni się tradycyjne podejście do reklamy od nowoczesnego, opartego na danych?",
+   "b": "Tradycyjne: masowy przekaz, brak śledzenia natychmiastowych wyników, ograniczona interakcja. Nowoczesne: targetowanie behawioralne, dynamiczne treści, zasięg globalny."
   },
   {
    "id": "K8-3",
    "sec": "K8",
-   "f": "Czym jest uczenie maszynowe?",
-   "b": "Dziedziną AI, w której system uczy się wzorców z danych i przewiduje, zamiast działać według ręcznie zaprogramowanych reguł."
+   "f": "Jakie są 3 przewagi AI jako „game-changera” w reklamie?",
+   "b": "Analiza danych w czasie rzeczywistym, precyzyjne targetowanie, automatyczna optymalizacja kampanii."
   },
   {
    "id": "K8-4",
    "sec": "K8",
-   "f": "Jakie są 4 etapy procesu ML?",
-   "b": "Dane treningowe → trenowanie modelu → testowanie (walidacja) → predykcja."
+   "f": "Czym jest uczenie maszynowe?",
+   "b": "Gałęzią AI, w której algorytmy i modele uczą się na podstawie danych (rozpoznają wzorce i stosują je do przewidywań), bez ręcznego programowania reguł."
   },
   {
    "id": "K8-5",
    "sec": "K8",
-   "f": "Podaj przykłady uczenia nadzorowanego, nienadzorowanego i przez wzmacnianie w marketingu.",
-   "b": "Nadzorowane: przewidywanie, kto kupi/odejdzie; nienadzorowane: klasteryzacja klientów w segmenty; przez wzmacnianie: strategie licytacji, wybór najlepszego wariantu kreacji."
+   "f": "Jakie są 4 etapy działania uczenia maszynowego?",
+   "b": "Dane treningowe → trenowanie modelu → testowanie na nowych, niewidzianych danych → predykcje."
   },
   {
    "id": "K8-6",
    "sec": "K8",
-   "f": "Co oznacza 5V Big Data?",
-   "b": "Volume (ilość), velocity (szybkość), variety (różnorodność), veracity (wiarygodność), value (wartość)."
+   "f": "Wymień 3 typy uczenia maszynowego.",
+   "b": "Nadzorowane (dane z etykietami), nienadzorowane (samo szuka grup, np. segmenty), przez wzmacnianie (nagroda za dobre decyzje)."
   },
   {
    "id": "K8-7",
    "sec": "K8",
-   "f": "Wymień 4 typy danych w Big Data marketingu.",
-   "b": "Demograficzne, behawioralne, transakcyjne, psychograficzne (+ lokalizacyjne, z social media)."
+   "f": "Wymień 5 kroków personalizacji z AI.",
+   "b": "Zbieranie danych → analiza danych algorytmami AI → tworzenie dopasowanych komunikatów → dostarczanie reklam i optymalizacja → monitorowanie i uczenie się."
   },
   {
    "id": "K8-8",
    "sec": "K8",
-   "f": "Dlaczego personalizacja działa z perspektywy psychologii?",
-   "b": "Autoodniesienie (dotyczy mnie → większa uwaga), potrzeba indywidualizacji, efekt podobieństwa i potrzeba wyjątkowości."
+   "f": "Jakie dane zbiera się w pierwszym kroku personalizacji?",
+   "b": "Preferencje (polubienia, listy życzeń), zachowania online (co przegląda i klika), interakcje w social media, zakupy online i offline."
   },
   {
    "id": "K8-9",
    "sec": "K8",
-   "f": "Czym są efekt podobieństwa i efekt wyjątkowości?",
-   "b": "Podobieństwo: bardziej lubimy i ufamy temu, co podobne do nas. Wyjątkowość: potrzeba bycia unikalnym — „stworzone dla Ciebie” podnosi wartość."
+   "f": "Co obejmuje krok „dostarczanie reklam i optymalizacja”?",
+   "b": "Omnichannel (spójny przekaz w wielu kanałach), targetowanie w czasie rzeczywistym (kiedy i gdzie) oraz automatyczne testy A/B."
   },
   {
    "id": "K8-10",
    "sec": "K8",
-   "f": "Wymień 5 etapów personalizacji treści z AI.",
-   "b": "Zbieranie danych → analiza i segmentacja → tworzenie wariantów → dostarczenie we właściwym kanale i czasie → pomiar i optymalizacja."
+   "f": "Jak działają efekt podobieństwa i efekt wyjątkowości w personalizacji?",
+   "b": "Podobieństwo: treści zgodne z moimi preferencjami → wrażenie, że marka mnie rozumie. Wyjątkowość: czuję się doceniony, oferta „specjalnie dla mnie” → więź i konwersja."
   },
   {
    "id": "K8-11",
    "sec": "K8",
-   "f": "Na czym polega DCO i jakie KPI optymalizuje?",
-   "b": "Dynamic Creative Optimization składa reklamę z modułów w czasie rzeczywistym pod odbiorcę i kontekst, testując warianty; optymalizuje CTR, konwersje, CPA, ROAS."
+   "f": "Na czym polega DCO? Podaj przykład.",
+   "b": "Dynamiczna optymalizacja kreacji: reklama składana i zmieniana w czasie rzeczywistym pod użytkownika i kontekst; Audi Q2 — ponad 6000 wariantów banerów z danych konfiguratora i etapu lejka."
   },
   {
    "id": "K8-12",
    "sec": "K8",
-   "f": "Czym jest PJO i czym różni się od klasycznej automatyzacji?",
-   "b": "Predictive Journey Orchestration: AI przewiduje następny krok klienta i dobiera akcję na bieżąco; klasyczna automatyzacja działa na sztywnych regułach „jeśli X, to Y”."
+   "f": "Czym jest PJO i czym różni się od klasycznej personalizacji?",
+   "b": "Silnik decyzyjny w czasie rzeczywistym: dane + modele predykcyjne (churn, CLV) + reguły (limity kontaktu, RODO) → najlepszy następny krok w odpowiednim kanale; klasyczna personalizacja działa na sztywnych regułach i pyta tylko „co i gdzie wyświetlić”."
   },
   {
    "id": "K8-13",
    "sec": "K8",
-   "f": "Jakie są zalety i ryzyka generatywnej AI w kreacji?",
-   "b": "Zalety: szybkość, skala, wiele wariantów, niższy koszt. Ryzyka: błędy, prawa autorskie, deepfake, bias, utrata autentyczności, obowiązek oznaczania."
+   "f": "Jaki mechanizm wyjaśnia skuteczność przypomnień o porzuconym koszyku?",
+   "b": "Efekt Zeigarnik — niedokończone zadanie tworzy napięcie, a przypomnienie ułatwia domknięcie; częstotliwość trzeba ograniczać, by nie budzić irytacji."
   },
   {
    "id": "K8-14",
    "sec": "K8",
-   "f": "Wymień typy segmentacji.",
-   "b": "Demograficzna, geograficzna, psychograficzna (styl życia, wartości), behawioralna (zachowania, lojalność, korzyści)."
+   "f": "Czym są chatboty i na czym opierają się ich rozmowy?",
+   "b": "Narzędzia AI symulujące rozmowę z człowiekiem (tekst lub głos); rozmowa = AI + uczenie maszynowe + NLP (przetwarzanie języka naturalnego)."
   },
   {
    "id": "K8-15",
+   "sec": "K8",
+   "f": "Jaki jest psychologiczny wpływ chatbotów na konsumentów?",
+   "b": "Satysfakcja z natychmiastowej odpowiedzi, większe zaufanie i zaangażowanie (dostępność 24/7), mniej frustracji i oszczędność czasu, personalizacja interakcji."
+  },
+  {
+   "id": "K8-16",
+   "sec": "K8",
+   "f": "Czego oczekują konsumenci od botów w obsłudze klienta?",
+   "b": "Najczęściej: łatwego przekierowania do człowieka (35,3%) i tego, by bot był jedną z opcji, a nie przymusem (32,2%); najczęstszy plus botów to dostępność 24 h (35,4%)."
+  },
+  {
+   "id": "K8-17",
+   "sec": "K8",
+   "f": "Czym jest Big Data i jakie są jego „V”?",
+   "b": "Zbiory danych zbyt duże i złożone dla tradycyjnych metod; 3 podstawowe V: objętość (volume), różnorodność (variety), prędkość (velocity) + wartość (value) i prawdziwość (veracity)."
+  },
+  {
+   "id": "K8-18",
+   "sec": "K8",
+   "f": "Jakie dane z Big Data są przydatne w marketingu?",
+   "b": "Zachowania konsumenckie, demograficzne, psychograficzne, ścieżki zakupowe, wzorce aktywności online, opinie i recenzje."
+  },
+  {
+   "id": "K8-19",
+   "sec": "K8",
+   "f": "Jak McDonald’s i Uber wykorzystują Big Data?",
+   "b": "McDonald’s zmienia menu na ekranach wg pogody, ruchu i pory dnia; Uber stosuje ceny dynamiczne zależne od popytu, liczby kierowców, pogody i lokalizacji."
+  },
+  {
+   "id": "K8-20",
+   "sec": "K8",
+   "f": "Jak AI pomaga w segmentacji rynku i jakie są typy segmentacji?",
+   "b": "Tworzy dokładniejsze profile i segmenty dynamiczne (zmieniające się w czasie rzeczywistym); segmentacja demograficzna, behawioralna i psychograficzna."
+  },
+  {
+   "id": "K8-21",
+   "sec": "K8",
+   "f": "Jakie korzyści daje segmentacja rynku z AI?",
+   "b": "Lepsze targetowanie grup docelowych, większa skuteczność kampanii, lepszy ROI."
+  },
+  {
+   "id": "K8-22",
    "sec": "K8",
    "f": "Jakie 4 emocje z modelu Plutchika najczęściej wykorzystuje reklama?",
    "b": "Radość, zaufanie, oczekiwanie, zaskoczenie."
   },
   {
-   "id": "K8-16",
+   "id": "K8-23",
    "sec": "K8",
    "f": "Jakie są etyczne wyzwania AI w reklamie?",
    "b": "Stronniczość algorytmów (bias), brak przejrzystości („czarna skrzynka”), prywatność danych, informowanie o kontakcie z AI."
@@ -1008,104 +1050,158 @@ window.RECALL_DECK = {
   {
    "id": "K9-1",
    "sec": "K9",
-   "f": "Jakie są trzy kryteria odróżniające perswazję od manipulacji?",
-   "b": "Intencja (czyja korzyść), metoda (rzetelne argumenty vs fałsz i ukryte techniki), transparentność (jawny nadawca i cel)."
+   "f": "Czym jest perswazja, a czym manipulacja?",
+   "b": "Perswazja przekonuje logicznymi argumentami i korzyściami, szanując autonomię odbiorcy; manipulacja ukrycie wykorzystuje emocje, słabości lub niewiedzę dla korzyści nadawcy, naruszając wolność wyboru."
   },
   {
    "id": "K9-2",
    "sec": "K9",
-   "f": "Dlaczego granica między perswazją a manipulacją jest niejasna?",
-   "b": "Bo te same techniki (emocje, niedostępność, dowód społeczny) mogą być użyte uczciwie lub nieuczciwie — decyduje prawdziwość, kontekst i możliwość świadomej oceny."
+   "f": "Jakie są 3 kluczowe różnice między manipulacją a perswazją?",
+   "b": "Intencja komunikacji (kosztem odbiorcy vs pełna informacja), metody przekazu (dezinformacja i presja vs fakty, zalety i wady), etyka i odpowiedzialność (utrata zaufania vs długotrwałe relacje)."
   },
   {
    "id": "K9-3",
    "sec": "K9",
-   "f": "Kiedy odwoływanie się do emocji (np. strachu) jest etyczne?",
-   "b": "Gdy emocja jest adekwatna do realnego problemu, nie wprowadza w błąd i wskazuje sposób działania (np. kampania o bezpieczeństwie na drogach)."
+   "f": "Dlaczego granicę między perswazją a manipulacją trudno wyznaczyć?",
+   "b": "Subtelność przekazu (podobne techniki), znaczenie intencji nadawcy oraz świadomość odbiorcy (perswazja jest jawna i można się jej oprzeć, manipulacja działa „pod radarem”)."
   },
   {
    "id": "K9-4",
    "sec": "K9",
-   "f": "Jakie grupy odbiorców wymagają szczególnej ochrony?",
-   "b": "Dzieci, seniorzy, osoby chore, w trudnej sytuacji finansowej, uzależnione — bo łatwiej je wprowadzić w błąd lub wykorzystać ich słabość."
+   "f": "Jakie są 3 główne dylematy etyczne reklamy?",
+   "b": "Granica między perswazją a manipulacją, wykorzystywanie emocji, ochrona grup wrażliwych."
   },
   {
    "id": "K9-5",
    "sec": "K9",
-   "f": "Czym jest greenwashing?",
-   "b": "Przedstawianiem firmy lub produktu jako bardziej ekologicznych, niż są (ogólnikowe, nieudowodnione twierdzenia środowiskowe)."
+   "f": "Kiedy odwoływanie się do emocji (np. strachu) jest etyczne?",
+   "b": "Gdy przekaz jest autentyczny, strach uzasadniony i chroni (np. kampanie przeciw paleniu czy jeździe po alkoholu), a odbiorca szanowany; nieetyczne jest wywoływanie nieuzasadnionego lęku, by sprzedać."
   },
   {
    "id": "K9-6",
    "sec": "K9",
-   "f": "Dlaczego „Whopper Sacrifice” był kontrowersyjny?",
-   "b": "Za usunięcie 10 znajomych z Facebooka dawał darmowego Whoppera i powiadamiał usuniętych — trywializował relacje i naruszał prywatność; Facebook go zablokował."
+   "f": "Jakie grupy wymagają szczególnej ochrony i dlaczego?",
+   "b": "Dzieci (słabsze krytyczne myślenie), osoby starsze (trudniejsze przetwarzanie, podatność na oszustwa), osoby z niskim wykształceniem (mniej wiedzy do oceny przekazu)."
   },
   {
    "id": "K9-7",
    "sec": "K9",
-   "f": "Co było problemem w reklamie Pepsi z Kendall Jenner?",
-   "b": "Trywializacja protestów społecznych — puszka Pepsi „rozwiązuje” konflikt z policją; reklamę wycofano."
+   "f": "Jakie zobowiązania mają reklamodawcy wobec grup wrażliwych?",
+   "b": "Transparentność, unikanie nadużyć (nie wykorzystywać niewiedzy i słabości), zgodność z regulacjami (np. zakaz promowania niezdrowej żywności dzieciom)."
   },
   {
    "id": "K9-8",
    "sec": "K9",
-   "f": "Jakie błędy popełniło Dolce & Gabbana w Chinach?",
-   "b": "Stereotypowe, protekcjonalne przedstawienie Chinki jedzącej pałeczkami włoskie potrawy; skutek: bojkot i odwołany pokaz."
+   "f": "Czym jest greenwashing? Podaj przykład.",
+   "b": "Przedstawianiem się jako firma ekologiczna, choć praktyki są dalekie od zrównoważonych; np. zielone tło i przyroda w reklamie auta bez danych o emisji."
   },
   {
    "id": "K9-9",
    "sec": "K9",
-   "f": "Jakie były konsekwencje Dieselgate dla Volkswagena i dlaczego to nieetyczne?",
-   "b": "Oprogramowanie zaniżało emisje podczas testów (ok. 11 mln aut); dymisja prezesa, kary i ugody (ponad 30 mld euro), utrata zaufania; świadome oszustwo + fałszywa obietnica „czystego diesla”."
+   "f": "Czym różni się Rada Reklamy od UOKiK?",
+   "b": "Rada Reklamy to samoregulacja branży (rozpatruje skargi na naruszenia Kodeksu Etyki Reklamy); UOKiK to urząd państwowy, który monitoruje praktyki rynkowe i nakłada kary."
   },
   {
    "id": "K9-10",
    "sec": "K9",
-   "f": "Dlaczego reklamy Activii uznano za wprowadzające w błąd?",
-   "b": "Twierdziły, że korzyści trawienne są klinicznie udowodnione, bez wystarczających dowodów; ugody w USA (ok. 45 mln USD zbiorowa i 21 mln USD z FTC)."
+   "f": "Jakie kodeksy regulują etykę reklamy?",
+   "b": "Międzynarodowy Kodeks Reklamowy ICC (Międzynarodowej Izby Handlowej) i polski Kodeks Etyki Reklamy (uczciwość, prawdziwość, odpowiedzialność społeczna)."
   },
   {
    "id": "K9-11",
    "sec": "K9",
-   "f": "Jak definiuje się CSR?",
-   "b": "Dobrowolne uwzględnianie interesów społecznych i środowiskowych w działalności firmy; odpowiedzialność przedsiębiorstwa za jego wpływ na społeczeństwo."
+   "f": "Na czym polegała kampania „Whopper Sacrifice” i dlaczego ją zakończono?",
+   "b": "Za usunięcie 10 znajomych z Facebooka dawała kupon na Whoppera i powiadamiała usuniętych; ponad 82 000 osób „poświęciło” ponad 230 000 relacji; Facebook zablokował ją za naruszenie prywatności."
   },
   {
    "id": "K9-12",
    "sec": "K9",
-   "f": "Wymień 4 filary CSR według piramidy Carrolla.",
-   "b": "Odpowiedzialność ekonomiczna, prawna, etyczna i filantropijna."
+   "f": "Jakie reklamy Benettona wywołały kontrowersje i jaki z nich wniosek?",
+   "b": "Umierający na AIDS David Kirby, noworodek z pępowiną, trzy serca „White/Black/Yellow”; prowokacja ma sens tylko spójna z misją, wrażliwa na kontekst i poparta realnymi działaniami."
   },
   {
    "id": "K9-13",
    "sec": "K9",
-   "f": "Jakie korzyści daje firmie CSR?",
-   "b": "Reputacja i zaufanie, lojalność, przyciąganie pracowników, relacje z inwestorami i regulatorami, wyróżnienie na rynku."
+   "f": "Co było problemem w reklamie Pepsi z Kendall Jenner?",
+   "b": "Trywializacja i komercjalizacja protestów społecznych (puszka Pepsi „rozwiązuje” konflikt z policją); wycofana w ciągu 24 godzin, przeprosiny."
   },
   {
    "id": "K9-14",
    "sec": "K9",
-   "f": "Jaką rolę pełni Kodeks Etyki Reklamy?",
-   "b": "To zasady samoregulacji branży (reklama zgodna z prawem, uczciwa, prawdziwa, odpowiedzialna); prowadzi go Rada Reklamy, skargi rozpatruje Komisja Etyki Reklamy."
+   "f": "Jakie konsekwencje poniosło Dolce & Gabbana w Chinach?",
+   "b": "Bojkot, zerwane współprace z celebrytami, pokaz w Szanghaju odwołany kilka godzin przed startem, spadek sprzedaży, przeprosiny założycieli."
   },
   {
    "id": "K9-15",
    "sec": "K9",
-   "f": "Podaj 2 organizacje nadzorujące reklamę w Polsce.",
-   "b": "Rada Reklamy (Komisja Etyki Reklamy) i UOKiK; także KRRiT i UODO."
+   "f": "Jakie były konsekwencje Dieselgate?",
+   "b": "Ponad 25 mld USD ugód i kar w USA (+ UE), akcje −30%, spadek sprzedaży, rezygnacja prezesa Winterkorna, procesy karne, długotrwała utrata reputacji."
   },
   {
    "id": "K9-16",
    "sec": "K9",
-   "f": "Czym różni się test A/B od testu wielowariantowego?",
-   "b": "A/B porównuje dwie wersje różniące się jednym elementem; MVT testuje wiele elementów i ich kombinacje naraz (wymaga większego ruchu)."
+   "f": "Dlaczego reklamy Activii uznano za wprowadzające w błąd i jakie były skutki?",
+   "b": "Twierdziły, że działanie jest „klinicznie i naukowo udowodnione” bez wystarczających dowodów; FTC: 21 mln USD kary i zakaz takich twierdzeń, zaostrzenie przepisów o reklamie żywności."
   },
   {
    "id": "K9-17",
    "sec": "K9",
-   "f": "Co to jest atrybucja konwersji i jakie są jej modele?",
-   "b": "Przypisywanie zasługi za konwersję punktom styku: last click, first click, liniowy, time decay, U-shaped, data-driven; nie dowodzi przyczynowości."
+   "f": "Jakie są 4 skutki braku etyki w marketingu?",
+   "b": "Utrata zaufania konsumentów, konsekwencje prawne, uszkodzenie reputacji, spadek wartości firmy."
+  },
+  {
+   "id": "K9-18",
+   "sec": "K9",
+   "f": "Jak definiuje się CSR?",
+   "b": "Koncepcja, w której firma integruje kwestie społeczne, środowiskowe i etyczne z działalnością i relacjami z interesariuszami, wychodząc poza minimum prawne."
+  },
+  {
+   "id": "K9-19",
+   "sec": "K9",
+   "f": "Wymień 4 kluczowe elementy CSR.",
+   "b": "Odpowiedzialność ekonomiczna, prawna, etyczna (ponad prawo) i filantropijna (piramida Carrolla)."
+  },
+  {
+   "id": "K9-20",
+   "sec": "K9",
+   "f": "Jakie korzyści daje firmie CSR?",
+   "b": "Większa konkurencyjność, motywacja pracowników, dostęp do kapitału, redukcja ryzyka prawnego i reputacyjnego."
+  },
+  {
+   "id": "K9-21",
+   "sec": "K9",
+   "f": "W jaki sposób CSR wpływa na wizerunek marki?",
+   "b": "Buduje zaufanie i lojalność (The Body Shop), wyróżnia na rynku i napędza innowacje (IKEA), daje pozytywny obraz w mediach i pomaga przetrwać kryzysy."
+  },
+  {
+   "id": "K9-22",
+   "sec": "K9",
+   "f": "Co zrobiła Patagonia w kampanii „Don’t Buy This Jacket” i z jakim efektem?",
+   "b": "W Czarny Piątek 2011 w The New York Times zachęcała do kupowania mniej i naprawiania ubrań; wzmocniła wizerunek odpowiedzialnej marki, a sprzedaż wzrosła."
+  },
+  {
+   "id": "K9-23",
+   "sec": "K9",
+   "f": "Na czym polega model TOMS „One for One”?",
+   "b": "Za każdą kupioną parę butów firma przekazuje parę potrzebującemu dziecku (przy okularach — badanie i leczenie wzroku); do 2020 r. ponad 95 mln par."
+  },
+  {
+   "id": "K9-24",
+   "sec": "K9",
+   "f": "Jakie są cele i korzyści kampanii promujących wartości społeczne?",
+   "b": "Cele: świadomość, zmiana społeczna, wizerunek odpowiedzialnej marki, więź przez wartości. Korzyści: lojalność, pozytywny wizerunek, wyróżnienie, realny wpływ."
+  },
+  {
+   "id": "K9-25",
+   "sec": "K9",
+   "f": "Dlaczego kampania Gillette „The Best Men Can Be” była ryzykowna?",
+   "b": "Poruszyła toksyczną męskość w kontekście #MeToo — zdobyła uznanie i ogromną uwagę, ale też krytykę za generalizowanie i wezwania do bojkotu."
+  },
+  {
+   "id": "K9-26",
+   "sec": "K9",
+   "f": "Jakie są wspólne cechy skutecznych kampanii społecznych i ich ryzyka?",
+   "b": "Cechy: autentyczność, emocje, aktualność, wywoływanie dyskusji. Ryzyka: kontrowersje i bojkot, oskarżenia o hipokryzję, zmęczenie społeczne."
   },
   {
    "id": "K10-1",
@@ -1148,6 +1244,36 @@ window.RECALL_DECK = {
    "sec": "K10",
    "f": "Jakie dwie „pułapki interpretacyjne” wracają w całym kursie?",
    "b": "Utożsamianie poziomów (zasięg ≠ uwaga ≠ pamięć ≠ zachowanie) i traktowanie raportów branżowych lub pojedynczych badań jak twardych reguł."
+  },
+  {
+   "id": "K10-8",
+   "sec": "K10",
+   "f": "Obraz agresywny, a muzyka delikatna — jaki problem z perspektywy multisensoryki?",
+   "b": "Brak korespondencji krzyżmodalnych i spadek processing fluency (niespójność kanałów, większy koszt poznawczy)."
+  },
+  {
+   "id": "K10-9",
+   "sec": "K10",
+   "f": "Jak mierzyć skuteczność DOOH przy krótkim kontakcie?",
+   "b": "TTFF i dwell time z eye-trackingu + zauważalność CTA lub produktu — nie NPS, CPM czy followersi."
+  },
+  {
+   "id": "K10-10",
+   "sec": "K10",
+   "f": "Wysoki CTR, wysoki bounce, niska konwersja — diagnoza?",
+   "b": "Niespójność obietnicy reklamy z landing page lub problem UX; analiza w Google Analytics i Hotjar, a nie więcej wyświetleń."
+  },
+  {
+   "id": "K10-11",
+   "sec": "K10",
+   "f": "Dlaczego „Dumb Ways to Die” działa lepiej niż spot straszący wypadkiem?",
+   "b": "Humor i uroczość obniżają reaktancję i zwiększają dobrowolną ekspozycję (udostępnienia), co poprawia zapamiętanie."
+  },
+  {
+   "id": "K10-12",
+   "sec": "K10",
+   "f": "Hit z czasów matury w Reels: „przeniosło mnie do tamtego okresu” — jaki mechanizm?",
+   "b": "Pamięć autobiograficzna + zgodność emocjonalna; efekt Prousta dotyczy głównie zapachu."
   }
  ]
 };
