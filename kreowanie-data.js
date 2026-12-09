@@ -1,5 +1,5 @@
 /* Kreowanie wizerunku w polityce — fiszki do trybu Nauka (active recall).
-   Na podstawie notatki kreowanie.html (slajdy, notatki z wykładów, literatura obowiązkowa). */
+   Na podstawie notatki kreowanie.html (wykłady, notatki z wykładów, literatura obowiązkowa). */
 window.RECALL_DECK = {
  "meta": {
   "title": "Kreowanie wizerunku w polityce",
@@ -505,7 +505,7 @@ window.RECALL_DECK = {
   {
    "id": "K4-23",
    "sec": "K4",
-   "f": "Jaki niewerbalny sygnał dominacji pokazuje slajd „Poczekaj(my)”?",
+   "f": "Jaki niewerbalny sygnał dominacji pokazuje zdjęcie „Poczekaj(my)”?",
    "b": "Każenie innym czekać: Putin musiał czekać na Erdoğana (upokorzony „własną bronią”)."
   }
  ]
