@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANOVA jednoczynnikowa — idea i obliczenia – Zaawansowana analiza statystyczna</title>
+<style>
+  :root {
+    --blue:   #7c3aed;
+    --blue2:  #6d28d9;
+    --blue3:  #c4b5fd;
+    --blue4:  #ede9fe;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fbfaff;
+    --border: #e2dcf5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f5f3ff;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f5f3ff;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #ddd6fe;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #4c1d95; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f5f3ff; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #4c1d95; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4c1d95, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(109,40,217,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #4c1d95; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="statystyka-testy.html">← Wróć do listy testów</a>
+  <h1>📈 Zaawansowana analiza statystyczna</h1>
+  <p>Test 5 · 22 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">C · ANOVA 1</div>
+    <h2>ANOVA jednoczynnikowa — idea i obliczenia</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (egzamin: 40 pytań zamkniętych, cztery odpowiedzi). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>po co ANOVA, sygnał i szum, model, Fisher, SS, df, MS, F, odczyt tabeli</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>22 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 22</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/22</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Do czego służy jednoczynnikowa analiza wariancji?", "opts": [{"t": "Do porównania średnich w więcej niż dwóch grupach jednym testem", "c": true}, {"t": "Do sprawdzenia, czy wariancje w porównywanych grupach są jednorodne", "c": false}, {"t": "Do porównania liczebności w tabeli krzyżowej", "c": false}, {"t": "Do przewidywania wyniku z kilku predyktorów", "c": false}], "exp": "ANOVA porównuje średnie — analizując wariancję (zróżnicowanie) wyników."},
+  {"q": "Dlaczego zamiast ANOVY nie robi się kilku testów t?", "opts": [{"t": "Bo przy wielu testach rośnie ryzyko błędu I rodzaju", "c": true}, {"t": "Bo testy t nie działają dla zmiennych mierzonych na skali ilościowej", "c": false}, {"t": "Bo test t wymaga więcej niż dwóch grup", "c": false}, {"t": "Bo kilka testów t ma zbyt wysoką moc", "c": false}], "exp": "Przy 3 testach ryzyko fałszywego alarmu to ok. 14%, przy 15 parach — ok. 54%. ANOVA trzyma 5%."},
+  {"q": "Co w ANOVIE jest „sygnałem”, a co „szumem”?", "opts": [{"t": "Sygnał — zróżnicowanie międzygrupowe, szum — wewnątrzgrupowe", "c": true}, {"t": "Sygnał — zróżnicowanie wewnątrzgrupowe, szum — międzygrupowe", "c": false}, {"t": "Sygnał — średnia ogólna, szum — odchylenie standardowe", "c": false}, {"t": "Sygnał — liczba grup, szum — liczba osób badanych", "c": false}], "exp": "Różnice między średnimi grup to sygnał, różnice między osobami w tej samej grupie to szum."},
+  {"q": "Jak definiuje się statystykę F w ANOVIE?", "opts": [{"t": "MS międzygrupowe podzielone przez MS wewnątrzgrupowe", "c": true}, {"t": "MS wewnątrzgrupowe podzielone przez MS międzygrupowe", "c": false}, {"t": "SS międzygrupowe podzielone przez SS ogółem", "c": false}, {"t": "Różnica średnich podzielona przez SD", "c": false}], "exp": "F = wariancja międzygrupowa : wariancja wewnątrzgrupowa (sygnał : szum)."},
+  {"q": "W modelu ANOVY Y = μ + efekt grupy + ε, co oznacza μ?", "opts": [{"t": "Średnią ogólną wszystkich wyników", "c": true}, {"t": "Średnią w danej grupie", "c": false}, {"t": "Błąd losowy osoby", "c": false}, {"t": "Efekt przynależności do grupy", "c": false}], "exp": "Wynik osoby = średnia ogólna + efekt jej grupy + błąd."},
+  {"q": "Co mówi twierdzenie Fishera (1918) wykorzystywane w ANOVIE?", "opts": [{"t": "Wariancja sumy niezależnych zmiennych to suma ich wariancji", "c": true}, {"t": "Średnia z próby ma rozkład normalny przy dużym n, niezależnie od populacji", "c": false}, {"t": "Błędy pomiaru mają zawsze średnią równą zero", "c": false}, {"t": "Wariancja jest równa kwadratowi z mediany", "c": false}], "exp": "Dzięki temu zróżnicowanie całkowite można „pokroić” na część międzygrupową i wewnątrzgrupową."},
+  {"q": "Gdzie Fisher rozwijał analizę wariancji?", "opts": [{"t": "Na stacji doświadczalnej Rothamsted, badając plony", "c": true}, {"t": "W browarze Guinnessa, badając jakość piwa", "c": false}, {"t": "W obserwatorium, badając ruchy planet", "c": false}, {"t": "W wojsku, mierząc szkockich żołnierzy", "c": false}], "exp": "Rothamsted (od 1919); pierwsza nowoczesna tabela ANOVY (1923) dotyczyła plonów ziemniaków."},
+  {"q": "Które z poniższych NIE jest jedną z trzech zasad eksperymentu Fishera?", "opts": [{"t": "Standaryzacja wyników", "c": true}, {"t": "Randomizacja", "c": false}, {"t": "Powtórzenia (replikacja)", "c": false}, {"t": "Kontrola lokalna (blokowanie)", "c": false}], "exp": "Zasady Fishera: randomizacja, replikacja i blokowanie."},
+  {"q": "SS ogółem = 12,6, a SS między grupami = 11,61. Ile wynosi SS wewnątrz grup?", "opts": [{"t": "0,99", "c": true}, {"t": "24,21", "c": false}, {"t": "1,09", "c": false}, {"t": "11,61", "c": false}], "exp": "SS ogółem = SS między + SS wewnątrz, więc 12,6 − 11,61 = 0,99."},
+  {"q": "Jak liczy się sumę kwadratów wewnątrz grup?", "opts": [{"t": "Sumując kwadraty odległości wyników od średniej ich własnej grupy", "c": true}, {"t": "Sumując kwadraty odległości wszystkich wyników od średniej ogólnej całej próby", "c": false}, {"t": "Sumując kwadraty odległości średnich grup od średniej ogólnej", "c": false}, {"t": "Dzieląc sumę kwadratów ogółem przez liczbę grup", "c": false}], "exp": "SS wewnątrz to szum — rozrzut osób wokół średniej swojej grupy."},
+  {"q": "Jak liczy się sumę kwadratów między grupami?", "opts": [{"t": "Sumując n · (średnia grupy − średnia ogólna)²", "c": true}, {"t": "Sumując (wynik − średnia grupy)² dla każdej osoby", "c": false}, {"t": "Sumując (wynik − średnia ogólna)² dla każdej osoby", "c": false}, {"t": "Mnożąc wariancję wewnątrz grup przez liczbę grup", "c": false}], "exp": "Każda osoba „dostaje” średnią swojej grupy — liczy się odległość średnich grup od średniej ogólnej."},
+  {"q": "W badaniu porównano 4 grupy. Ile stopni swobody ma efekt międzygrupowy?", "opts": [{"t": "3", "c": true}, {"t": "4", "c": false}, {"t": "5", "c": false}, {"t": "N − 4", "c": false}], "exp": "df między = k − 1 = 4 − 1 = 3."},
+  {"q": "Porównano 3 grupy po 10 osób (N = 30). Ile wynosi df wewnątrzgrupowe?", "opts": [{"t": "27", "c": true}, {"t": "29", "c": false}, {"t": "2", "c": false}, {"t": "30", "c": false}], "exp": "df wewnątrz = N − k = 30 − 3 = 27. (df ogółem = N − 1 = 29.)"},
+  {"q": "Czym jest średni kwadrat (MS) w ANOVIE?", "opts": [{"t": "Sumą kwadratów podzieloną przez jej stopnie swobody", "c": true}, {"t": "Pierwiastkiem z sumy kwadratów ogółem", "c": false}, {"t": "Średnią z wyników w danej grupie badanych", "c": false}, {"t": "Kwadratem różnicy dwóch średnich grupowych", "c": false}], "exp": "MS = SS : df — to oszacowanie wariancji (międzygrupowej albo wewnątrzgrupowej)."},
+  {"q": "SS między = 12 (df = 2), SS wewnątrz = 27 (df = 27). Ile wynosi F?", "opts": [{"t": "6", "c": true}, {"t": "0,44", "c": false}, {"t": "2,25", "c": false}, {"t": "12", "c": false}], "exp": "MS między = 12 : 2 = 6; MS wewnątrz = 27 : 27 = 1; F = 6 : 1 = 6."},
+  {"q": "Otrzymano F ≈ 1. Co to oznacza?", "opts": [{"t": "Różnice między grupami są takie jak różnice wewnątrz grup", "c": true}, {"t": "Grupy różnią się od siebie bardzo silnie, więc efekt czynnika jest duży", "c": false}, {"t": "Wszystkie osoby w grupach mają te same wyniki", "c": false}, {"t": "Wariancje w grupach są niejednorodne", "c": false}], "exp": "F ≈ 1: sygnał jest jak szum — nic nie wskazuje na różnice średnich."},
+  {"q": "Krokodyle: dziedzina studiów dała F(2, 6) = 0,06, p = 0,942. Dlaczego?", "opts": [{"t": "W każdej dziedzinie był krokodyl mały, średni i duży, więc średnie były prawie równe", "c": true}, {"t": "Wszystkie krokodyle miały identyczną długość, więc szum był zerowy", "c": false}, {"t": "Dziedzina studiów to zmienna ilościowa, więc ANOVA nie mogła zadziałać", "c": false}, {"t": "Grupy były zbyt liczne i różnice średnich się rozmyły", "c": false}], "exp": "Przy podziale na dziedziny średnie są podobne, a w grupach ogromny rozrzut — F bliskie zera."},
+  {"q": "Co oznacza istotny wynik F w jednoczynnikowej ANOVIE?", "opts": [{"t": "Że co najmniej jedna para średnich się różni — ale nie wiadomo która", "c": true}, {"t": "Że wszystkie średnie różnią się od siebie nawzajem", "c": false}, {"t": "Że różni się tylko najwyższa średnia od najniższej", "c": false}, {"t": "Że wariancje w grupach są różne", "c": false}], "exp": "F jest testem „ogólnym”. Które pary się różnią, pokazują testy post hoc."},
+  {"q": "Wartość krytyczna F dla df = 2 i 6 (α = 0,05) to ok. 5,14. Otrzymano F = 35,05. Jaka decyzja?", "opts": [{"t": "Odrzucamy H₀ — średnie nie są równe", "c": true}, {"t": "Nie odrzucamy H₀ — średnie są równe", "c": false}, {"t": "Nie da się zdecydować bez znajomości SD", "c": false}, {"t": "Odrzucamy H₀ o jednorodności wariancji", "c": false}], "exp": "F większe od wartości krytycznej → p < 0,05 → odrzucamy hipotezę o równości średnich."},
+  {"q": "Który wiersz tabeli ANOVA w SPSS zawiera test efektu czynnika?", "opts": [{"t": "„Między grupami”", "c": true}, {"t": "„Wewnątrz grup”", "c": false}, {"t": "„Ogółem”", "c": false}, {"t": "„Test jednorodności wariancji”", "c": false}], "exp": "W wierszu „Między grupami” są F i istotność. „Wewnątrz grup” to mianownik (szum)."},
+  {"q": "Ile wynosi df ogółem w jednoczynnikowej ANOVIE dla N = 9?", "opts": [{"t": "8", "c": true}, {"t": "9", "c": false}, {"t": "6", "c": false}, {"t": "2", "c": false}], "exp": "df ogółem = N − 1 = 8 (= df między 2 + df wewnątrz 6, jak u krokodyli)."},
+  {"q": "Od czego, według wykładu, warto zacząć analizę danych przed ANOVĄ?", "opts": [{"t": "Od obejrzenia histogramu zmiennej zależnej", "c": true}, {"t": "Od razu od testu post hoc Tukeya", "c": false}, {"t": "Od policzenia eta kwadrat dla każdego czynnika", "c": false}, {"t": "Od usunięcia wszystkich wyników skrajnych", "c": false}], "exp": "Histogram pokazuje kształt rozkładu, wyniki odstające i problemy z danymi."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#4c1d95'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#6d28d9'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#7c3aed'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

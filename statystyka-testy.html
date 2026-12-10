@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zaawansowana analiza statystyczna – Testy</title>
+<style>
+  :root {
+    --bg:    #00000c;
+    --card:  rgba(18,18,26,.85);
+    --border:#1e1e2e;
+    --text:  #e8e8f0;
+    --muted: #6b6b8a;
+    --nc:    #a78bfa;
+    --ng:    rgba(167,139,250,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #stars-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #center-veil {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse 62% 110% at 50% 50%, rgba(0,0,14,.82) 0%, rgba(0,0,14,.50) 55%, transparent 100%);
+  }
+  #edge-veil {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,14,.65) 100%);
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    padding: 1rem 1.5rem;
+    background: rgba(8,8,15,.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 2px solid var(--nc);
+    display: flex; align-items: center; gap: .55rem; flex-wrap: wrap;
+  }
+  nav a { color: #c4c4dc; text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .2s; }
+  nav a:hover { color: var(--nc); }
+  nav .sep { color: var(--nc); opacity: .5; font-size: .9rem; }
+  nav .current { color: var(--text); font-weight: 700; font-size: .9rem; }
+
+  .page {
+    position: relative; z-index: 10;
+    max-width: 820px; margin: 0 auto;
+    padding: 3rem 1.5rem 5rem; width: 100%;
+  }
+
+  .page-header { text-align: center; margin-bottom: 2.8rem; }
+  .page-icon { font-size: 3rem; filter: drop-shadow(0 0 14px var(--nc)); margin-bottom: .8rem; }
+  .page-title {
+    font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 900;
+    background: linear-gradient(90deg, #fff 30%, var(--nc));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: .4rem;
+  }
+  .page-sub { font-size: .85rem; color: var(--muted); }
+
+  .section-label {
+    font-size: .68rem; font-weight: 700; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 1.2rem;
+  }
+
+  .tests-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .test-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.5rem 1.7rem; display: flex; align-items: center; gap: 1.3rem;
+    text-decoration: none; color: inherit; position: relative; overflow: hidden;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: border-color .2s, transform .15s, box-shadow .2s;
+  }
+  .test-card::before {
+    content: ''; position: absolute; inset: 0; background: var(--ng);
+    opacity: 0; transition: opacity .25s; border-radius: 14px;
+  }
+  .test-card:hover { border-color: var(--nc); transform: translateX(4px); box-shadow: 0 0 24px rgba(167,139,250,.18); }
+  .test-card:hover::before { opacity: 1; }
+
+  .test-num {
+    width: 50px; height: 50px; border-radius: 12px;
+    background: var(--ng); border: 1px solid color-mix(in srgb, var(--nc) 25%, transparent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; font-weight: 900; color: var(--nc); flex-shrink: 0;
+    position: relative; z-index: 1;
+  }
+  .test-info { flex: 1; position: relative; z-index: 1; }
+  .test-title { font-size: 1rem; font-weight: 700; margin-bottom: .25rem; }
+  .test-meta { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+  .test-tag {
+    display: inline-block; font-size: .66rem; font-weight: 700; letter-spacing: .04em;
+    padding: .16rem .55rem; border-radius: 20px; margin-bottom: .4rem;
+    background: color-mix(in srgb, var(--nc) 15%, transparent); color: var(--nc);
+    border: 1px solid color-mix(in srgb, var(--nc) 28%, transparent);
+  }
+  .test-arrow { color: var(--nc); font-size: 1.2rem; transition: transform .2s; position: relative; z-index: 1; }
+  .test-card:hover .test-arrow { transform: translateX(4px); }
+
+  .test-card.soon { opacity: .4; pointer-events: none; }
+  .test-card.soon .test-num { color: var(--muted); border-color: rgba(107,107,138,.3); background: rgba(107,107,138,.08); }
+  .test-card.soon .test-tag { background: rgba(107,107,138,.12); color: var(--muted); border-color: rgba(107,107,138,.25); }
+  .test-card.soon .test-arrow { color: var(--muted); }
+
+  .hint {
+    margin-top: 2rem; font-size: .78rem; color: var(--muted); text-align: center; line-height: 1.6;
+  }
+
+  /* --- rozdzielenie grup testów --- */
+  .group-head { margin-bottom: 1.2rem; }
+  .group-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: .84rem; font-weight: 800; letter-spacing: .01em;
+    padding: .45rem .85rem; border-radius: 10px;
+  }
+  .group-easy .group-badge {
+    background: var(--ng); color: var(--nc);
+    border: 1px solid color-mix(in srgb, var(--nc) 32%, transparent);
+  }
+  .group-hard .group-badge {
+    background: rgba(239,68,68,.12); color: #f87171;
+    border: 1px solid rgba(239,68,68,.38);
+  }
+  .group-desc { font-size: .8rem; color: var(--muted); margin-top: .55rem; line-height: 1.5; }
+
+  .group-divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin: 3rem 0 2rem; color: #f87171;
+    font-size: .68rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .group-divider::before, .group-divider::after {
+    content: ''; height: 1px; flex: 1;
+    background: linear-gradient(90deg, transparent, rgba(239,68,68,.45), transparent);
+  }
+
+  /* trudniejsza grupa: czerwony akcent zamiast niebieskiego */
+  .tests-list.hard .test-num {
+    color: #f87171; background: rgba(239,68,68,.10); border-color: rgba(239,68,68,.30);
+  }
+  .tests-list.hard .test-tag {
+    background: rgba(239,68,68,.13); color: #f87171; border-color: rgba(239,68,68,.32);
+  }
+  .tests-list.hard .test-card::before { background: rgba(239,68,68,.10); }
+  .tests-list.hard .test-card:hover {
+    border-color: #f87171; box-shadow: 0 0 24px rgba(239,68,68,.18);
+  }
+  .tests-list.hard .test-arrow { color: #f87171; }
+  .tests-list.hard .test-card:hover .test-arrow { color: #f87171; }
+
+  footer {
+    position: relative; z-index: 10; text-align: center; padding: 1.5rem;
+    color: var(--muted); font-size: .73rem; border-top: 1px solid var(--border); margin-top: auto;
+  }
+
+  @media (max-width: 480px) {
+    .test-card { padding: 1.1rem 1.2rem; gap: 1rem; }
+  }
+
+  .wstecz-bar { position: sticky; top: var(--wstecz-top, 62px); z-index: 40; height: 0; overflow: visible;
+    padding: 0 1.5rem; pointer-events: none; }
+  .wstecz { position: relative; top: .7rem; pointer-events: auto; display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem 1.15rem; border-radius: 999px; background: rgba(20,14,34,.92); border: 1px solid rgba(167,139,250,.6);
+    color: #dfe6ff; font-family: inherit; font-size: .85rem; font-weight: 600; text-decoration: none;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    transition: background .2s, border-color .2s, transform .1s; }
+  .wstecz:hover { background: rgba(60,38,98,.95); border-color: #a78bfa; color: #fff; transform: translateY(-1px); }
+  .wstecz-odstep { height: 3.4rem; }
+  @media (max-width: 720px) { .wstecz-bar { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div id="center-veil"></div>
+<div id="edge-veil"></div>
+
+<nav>
+  <a href="index.html">🔭 StudyZone</a>
+  <span class="sep">/</span>
+  <a href="swps.html">SWPS</a>
+  <span class="sep">/</span>
+  <a href="swps-rok5.html">Rok 5</a>
+  <span class="sep">/</span>
+  <a href="swps-statystyka.html">Zaawansowana analiza statystyczna</a>
+  <span class="sep">/</span>
+  <span class="current">Testy</span>
+</nav>
+<div class="wstecz-bar"><a class="wstecz" href="swps-statystyka.html">← Wróć do przedmiotu</a></div><div class="wstecz-odstep"></div>
+<script>(function(){function u(){var n=document.querySelector('nav');if(n)document.documentElement.style.setProperty('--wstecz-top',n.offsetHeight+'px');}
+u();addEventListener('DOMContentLoaded',u);addEventListener('load',u);addEventListener('resize',u);setTimeout(u,400);})();</script>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-icon">📈</div>
+    <div class="page-title">Zaawansowana analiza statystyczna — Testy</div>
+    <div class="page-sub">18 testów · 390 pytań jednokrotnego wyboru · po 20–25 pytań, format jak na sprawdzianie</div>
+  </div>
+
+  <div class="group-head group-easy">
+    <span class="group-badge">🧱 Część A · Pomiar i opis danych</span>
+    <div class="group-desc">Zmienne, skale, teorie, statystyki opisowe, korelacja, APA i SPSS.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka.html">
+      <div class="test-num">1</div>
+      <div class="test-info">
+        <span class="test-tag">A · POMIAR</span>
+        <div class="test-title">Zmienne, pomiar, skale i teorie</div>
+        <div class="test-meta">22 pytań · zmienne, pomiar i relacje, operacjonalizacja, skale pomiarowe, teorie i determinizm</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka2.html">
+      <div class="test-num">2</div>
+      <div class="test-info">
+        <span class="test-tag">A · OPIS DANYCH</span>
+        <div class="test-title">Statystyki opisowe, korelacja i raport</div>
+        <div class="test-meta">22 pytań · średnia, mediana, modalna, wariancja, SD, rozstęp, kwartyle, skośność, kurtoza, korelacja, APA i SPSS</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+  <div class="group-head group-easy">
+    <span class="group-badge">🎲 Część B · Rozkłady i wnioskowanie</span>
+    <div class="group-desc">Rozkład normalny, wynik z, CTG, przedział ufności, p, błędy, χ² i test t.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka3.html">
+      <div class="test-num">3</div>
+      <div class="test-info">
+        <span class="test-tag">B · ROZKŁADY</span>
+        <div class="test-title">Rozkład normalny, wynik z, CTG i przedział ufności</div>
+        <div class="test-meta">22 pytań · Gauss, Quetelet, rozkład normalny, standaryzacja, gęstość, błąd standardowy, CTG, przedział ufności</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka4.html">
+      <div class="test-num">4</div>
+      <div class="test-info">
+        <span class="test-tag">B · WNIOSKOWANIE</span>
+        <div class="test-title">Testowanie hipotez, p, chi-kwadrat i test t</div>
+        <div class="test-meta">23 pytań · estymacja i testowanie, H₀, p, błędy I i II rodzaju, istotność, χ², rozkłady t i F, testy parametryczne, test t</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+  <div class="group-head group-easy">
+    <span class="group-badge">🐊 Część C · ANOVA jednoczynnikowa</span>
+    <div class="group-desc">Sygnał i szum, SS–df–MS–F, założenia, post hoc i siła efektu.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka5.html">
+      <div class="test-num">5</div>
+      <div class="test-info">
+        <span class="test-tag">C · ANOVA 1</span>
+        <div class="test-title">ANOVA jednoczynnikowa — idea i obliczenia</div>
+        <div class="test-meta">22 pytań · po co ANOVA, sygnał i szum, model, Fisher, SS, df, MS, F, odczyt tabeli</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka6.html">
+      <div class="test-num">6</div>
+      <div class="test-info">
+        <span class="test-tag">C · ANOVA 1</span>
+        <div class="test-title">Założenia, post hoc i siła efektu w ANOVIE</div>
+        <div class="test-meta">22 pytań · założenia, test Levene’a, Welch, testy post hoc, cherry-picking, d Cohena, η², raport APA i SPSS</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+  <div class="group-head group-easy">
+    <span class="group-badge">☕ Część D · ANOVA dwuczynnikowa</span>
+    <div class="group-desc">Plany, efekty główne, interakcje, efekty proste, SPSS i raport.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka7.html">
+      <div class="test-num">7</div>
+      <div class="test-info">
+        <span class="test-tag">D · ANOVA 2</span>
+        <div class="test-title">ANOVA dwuczynnikowa — plany, efekty i interakcje</div>
+        <div class="test-meta">22 pytań · plany czynnikowe, efekty główne, interakcja, wykresy, rodzaje interakcji, nurkowie, kawa × sen</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka8.html">
+      <div class="test-num">8</div>
+      <div class="test-info">
+        <span class="test-tag">D · ANOVA 2</span>
+        <div class="test-title">Dwuczynnikowa ANOVA w praktyce — liczby, efekty proste, SPSS</div>
+        <div class="test-meta">22 pytań · podział SS, df, η²p, efekty główne proste i proste, krokodyle 3 × 3, SPSS, słupki błędu, raport, małpy</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+  <div class="group-head group-easy">
+    <span class="group-badge">🦦 Część E · Regresja liniowa</span>
+    <div class="group-desc">Regresja prosta i wielokrotna: B, β, R², metody wprowadzania.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka9.html">
+      <div class="test-num">9</div>
+      <div class="test-info">
+        <span class="test-tag">E · REGRESJA</span>
+        <div class="test-title">Regresja liniowa prosta</div>
+        <div class="test-meta">22 pytań · idea regresji, wzór Y = B·X + c, reszty, MNK, podział SS, R², skorygowane R², błąd standardowy oszacowania, ANOVA w regresji</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka10.html">
+      <div class="test-num">10</div>
+      <div class="test-info">
+        <span class="test-tag">E · REGRESJA</span>
+        <div class="test-title">Regresja wielokrotna, β i metody wprowadzania</div>
+        <div class="test-meta">22 pytań · tabela Współczynniki, B i β, test t, regresja wielokrotna i hierarchiczna, zmiana R², metody wprowadzania, raport, „który test?”</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+  <div class="group-head group-easy">
+    <span class="group-badge">🎯 EGZAMIN · test próbny i lata ubiegłe</span>
+    <div class="group-desc">Test próbny od wykładowcy i oryginalne pytania z egzaminów 2022/23, pogrupowane tematycznie.</div>
+  </div>
+  <div class="tests-list easy">
+    <a class="test-card" href="test_statystyka11.html">
+      <div class="test-num">11</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN · TEST PRÓBNY</span>
+        <div class="test-title">Test próbny od wykładowcy + pytania w tym stylu</div>
+        <div class="test-meta">20 pytań · 12 pytań z testu próbnego (pomiar, rozkłady, CTG, χ², df, testowanie hipotez) i 8 pytań w tym samym stylu z wykładów 1–2</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka12.html">
+      <div class="test-num">12</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Pomiar, opis danych i testowanie hipotez</div>
+        <div class="test-meta">25 pytań · skale, miary tendencji centralnej i rozproszenia, korelacja, populacja, H₀, α i β, p, normalność, testy nieparametryczne</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka13.html">
+      <div class="test-num">13</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">ANOVA jednoczynnikowa — logika, F i stopnie swobody</div>
+        <div class="test-meta">20 pytań · cel ANOVY, H₀, F jako iloraz wariancji, df, liczba poziomów i osób, kontrasty, post hoc, wybór analizy</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka14.html">
+      <div class="test-num">14</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Założenia ANOVY, post hoc i ANOVA dwuczynnikowa</div>
+        <div class="test-meta">22 pytań · Levene, Welch, dobór post hoc, plany 2 × 3 i 3 × 4, efekty główne, interakcja, wykresy, efekty proste</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka15.html">
+      <div class="test-num">15</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Plany badawcze, zmienne, mediacja i moderacja</div>
+        <div class="test-meta">22 pytań · eksperyment vs quasi-eksperyment, statusy zmiennych, trafność, efekty sufitu i podłogi, mediator i moderator, analiza czynnikowa</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka16.html">
+      <div class="test-num">16</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Regresja liniowa — współczynniki, R² i predykcja</div>
+        <div class="test-meta">20 pytań · MNK, reszty, równanie regresji, b i beta, R² i skorygowane R², test F modelu, błąd oszacowania, wybór analizy</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka17.html">
+      <div class="test-num">17</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Regresja wielokrotna — diagnostyka i metody</div>
+        <div class="test-meta">20 pytań · beta, współliniowość (VIF, tolerancja), wpływowość, metody wprowadzania, hierarchiczna regresja, efekty siły i mocy</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+    <a class="test-card" href="test_statystyka18.html">
+      <div class="test-num">18</div>
+      <div class="test-info">
+        <span class="test-tag">EGZAMIN</span>
+        <div class="test-title">Siła efektu, porównywanie badań i planowanie próby</div>
+        <div class="test-meta">20 pytań · eta kwadrat, d Cohena, r jako siła efektu, porównywanie p i sił efektu, ilorazy szans, przedziały ufności dla d, liczebność próby przy moderacji</div>
+      </div>
+      <span class="test-arrow">→</span>
+    </a>
+  </div>
+</div>
+
+<footer>StudyZone &mdash; materiały pomocnicze do nauki</footer>
+
+<script>
+(function () {
+  var canvas = document.getElementById('stars-canvas');
+  var ctx = canvas.getContext('2d');
+  var stars = [], W, H;
+  var PAL = ['#ffffff','#ffffff','#ffffff','#cce8ff','#cce8ff','#a8d8ff','#ffe8a0','#e0c8ff','#ffd0a0','#ffb8c8'];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  function mkStars() {
+    stars = [];
+    var n = Math.floor(W * H / 2600);
+    for (var i = 0; i < n; i++) {
+      var big = Math.random() > 0.93;
+      stars.push({ x: Math.random()*W, y: Math.random()*H, r: big ? Math.random()*1.3+1.5 : Math.random()*0.85+0.15,
+        base: Math.random()*0.35+0.15, amp: Math.random()*0.5+0.25, spd: Math.random()*0.5+0.08,
+        phi: Math.random()*Math.PI*2, col: PAL[Math.floor(Math.random()*PAL.length)], big: big });
+    }
+  }
+  function spike(x,y,r,col,a) {
+    var len=r*6; ctx.save(); ctx.lineWidth=r*0.3; ctx.lineCap='round';
+    [[x-len,y,x+len,y],[x,y-len,x,y+len]].forEach(function(l){
+      var g=ctx.createLinearGradient(l[0],l[1],l[2],l[3]);
+      g.addColorStop(0,'transparent'); g.addColorStop(0.5,col); g.addColorStop(1,'transparent');
+      ctx.strokeStyle=g; ctx.globalAlpha=a*0.5;
+      ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]); ctx.stroke();
+    }); ctx.restore();
+  }
+  var nebula = document.createElement('canvas');
+  function mkNebula() {
+    nebula.width=W; nebula.height=H; var nc=nebula.getContext('2d');
+    [[W*.12,H*.22,W*.30,'rgba(70,15,130,0.06)'],[W*.85,H*.14,W*.24,'rgba(0,50,110,0.055)'],
+     [W*.6,H*.78,W*.27,'rgba(50,8,90,0.05)'],[W*.9,H*.62,W*.19,'rgba(0,70,90,0.045)'],
+     [W*.25,H*.88,W*.21,'rgba(90,20,50,0.04)']].forEach(function(b){
+      var g=nc.createRadialGradient(b[0],b[1],0,b[0],b[1],b[2]);
+      g.addColorStop(0,b[3]); g.addColorStop(1,'transparent');
+      nc.fillStyle=g; nc.beginPath(); nc.arc(b[0],b[1],b[2],0,Math.PI*2); nc.fill();
+    });
+  }
+  var t=0;
+  function draw() {
+    ctx.clearRect(0,0,W,H); ctx.drawImage(nebula,0,0); t+=0.016;
+    for (var i=0;i<stars.length;i++) {
+      var s=stars[i], a=Math.max(0.04,Math.min(1,s.base+s.amp*Math.sin(t*s.spd+s.phi)));
+      ctx.save();
+      var g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4);
+      g.addColorStop(0,s.col); g.addColorStop(1,'transparent');
+      ctx.globalAlpha=a*0.35; ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*4,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=Math.min(a*1.4,1); ctx.fillStyle=s.col; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+      ctx.restore(); if(s.big) spike(s.x,s.y,s.r,s.col,a);
+    }
+    requestAnimationFrame(draw);
+  }
+  resize(); mkStars(); mkNebula(); draw();
+  window.addEventListener('resize',function(){resize();mkStars();mkNebula();});
+})();
+</script>
+</body>
+</html>

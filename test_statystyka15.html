@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plany badawcze, zmienne, mediacja i moderacja – Zaawansowana analiza statystyczna</title>
+<style>
+  :root {
+    --blue:   #7c3aed;
+    --blue2:  #6d28d9;
+    --blue3:  #c4b5fd;
+    --blue4:  #ede9fe;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fbfaff;
+    --border: #e2dcf5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f5f3ff;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f5f3ff;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #ddd6fe;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #4c1d95; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f5f3ff; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #4c1d95; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4c1d95, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(109,40,217,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #4c1d95; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="statystyka-testy.html">← Wróć do listy testów</a>
+  <h1>📈 Zaawansowana analiza statystyczna</h1>
+  <p>Test 15 · 22 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">EGZAMIN</div>
+    <h2>Plany badawcze, zmienne, mediacja i moderacja</h2>
+    <p>Oryginalne pytania z egzaminów z lat ubiegłych (bez duplikatów; kilka mętnych sformułowań doprecyzowanych). Jedna poprawna z czterech, jak na egzaminie (40 pytań zamkniętych).</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>eksperyment vs quasi-eksperyment, statusy zmiennych, trafność, efekty sufitu i podłogi, mediator i moderator, analiza czynnikowa</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>22 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 22</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/22</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "W jednej losowo dobranej grupie dzieci stosowano system nagród, w drugiej — kar. Dzieci badano testem zdolności przed i po badaniu. Badacz zastosował schemat:", "opts": [{"t": "eksperymentalny", "c": true}, {"t": "quasi-eksperymentalny", "c": false}, {"t": "korelacyjny", "c": false}, {"t": "żadna odpowiedź nie jest poprawna — trudno powiedzieć na tej podstawie", "c": false}], "exp": "Badacz manipuluje warunkiem (nagroda/kara) i losowo tworzy grupy — to eksperyment."},
+  {"q": "Na czym polega podstawowa różnica między planem eksperymentalnym a quasi-eksperymentalnym?", "opts": [{"t": "Żadna z podanych tutaj opcji odpowiedzi nie jest prawidłowa", "c": true}, {"t": "Tylko w planie eksperymentalnym są testowane różnice", "c": false}, {"t": "Tylko w planie quasi-eksperymentalnym jest manipulacja zmienną niezależną", "c": false}, {"t": "Tylko w planie quasi-eksperymentalnym są testowane różnice", "c": false}], "exp": "Kluczowa różnica to LOSOWY PRZYDZIAŁ do grup (w quasi-eksperymencie go nie ma)."},
+  {"q": "Szukano różnic między kobietami a mężczyznami w liczbie przyjaciół, z podziałem na rodzaj ulubionych czekoladek. Jaki schemat zastosowano?", "opts": [{"t": "Quasi-eksperymentalny", "c": true}, {"t": "Eksperymentalny", "c": false}, {"t": "Korelacyjny", "c": false}, {"t": "Trudno powiedzieć", "c": false}], "exp": "Porównujemy grupy wyodrębnione na podstawie istniejących cech (płeć, preferencje) — bez manipulacji i losowego przydziału."},
+  {"q": "Efekty kolejności występujące w badaniach z powtarzanym pomiarem to:", "opts": [{"t": "praktyka, zmęczenie, przenoszenie i wyczulenie", "c": true}, {"t": "pierwszeństwo i świeżość", "c": false}, {"t": "asymilacja i kontrast", "c": false}, {"t": "znudzenie, zmęczenie, roztargnienie i ospałość", "c": false}], "exp": "Gdy ci sami ludzie przechodzą kilka warunków, wcześniejsze warunki wpływają na późniejsze."},
+  {"q": "Sprawdzano, czy zadowolenie z życia zależy od poziomu dochodu (niski, umiarkowany, wysoki). Jaki status ma zmienna „poziom dochodu”?", "opts": [{"t": "Niezależnej", "c": true}, {"t": "Współwystępującej", "c": false}, {"t": "Zależnej", "c": false}, {"t": "Moderatora", "c": false}], "exp": "Dochód dzieli na grupy („przyczyna”), zadowolenie mierzymy („skutek”)."},
+  {"q": "Sprawdzano, czy zadowolenie z życia zależy od poziomu dochodu (niski, umiarkowany, wysoki). Jaki status ma zmienna „zadowolenie z życia”?", "opts": [{"t": "Zależnej", "c": true}, {"t": "Współwystępującej", "c": false}, {"t": "Niezależnej", "c": false}, {"t": "Moderatora", "c": false}], "exp": "Zadowolenie to wynik, który mierzymy i wyjaśniamy."},
+  {"q": "Wybierz problem badawczy, który można przeanalizować testem t dla prób niezależnych:", "opts": [{"t": "Czy dzieci lubią słodycze bardziej niż dorośli?", "c": true}, {"t": "Czy rajdowcy mają wyższy poziom skłonności do ryzyka niż piesi i biegacze?", "c": false}, {"t": "Czy wśród rowerzystów jest wyższy poziom asertywności niż uległości?", "c": false}, {"t": "Żadna z prezentowanych tutaj opcji odpowiedzi nie jest prawidłowa", "c": false}], "exp": "Dwie niezależne grupy (dzieci vs dorośli). Rajdowcy/piesi/biegacze to trzy grupy, a rowerzyści — te same osoby w dwóch pomiarach."},
+  {"q": "Czynnik zakłócający trafność wewnętrzną, polegający na zmianach rozwojowych osób badanych, to:", "opts": [{"t": "dojrzewanie", "c": true}, {"t": "historia", "c": false}, {"t": "testowanie", "c": false}, {"t": "selekcja", "c": false}], "exp": "Historia = zdarzenia zewnętrzne, testowanie = wpływ wcześniejszego pomiaru, selekcja = nierówne grupy."},
+  {"q": "Odkłamanie (wywiad poeksperymentalny) przeprowadzamy, aby:", "opts": [{"t": "wszystkie odpowiedzi są poprawne", "c": true}, {"t": "wyjaśnić sposób przeprowadzenia eksperymentu", "c": false}, {"t": "pozostawić badanego z pozytywnymi odczuciami co do udziału", "c": false}, {"t": "zmniejszyć niekorzystne dla badanego skutki eksperymentu", "c": false}], "exp": "Debriefing ma wszystkie te cele naraz."},
+  {"q": "Który z efektów eksperymentalnych powoduje, że wyniki badania nie nadają się do interpretacji (tylko do wyrzucenia)?", "opts": [{"t": "Efekt sufitu", "c": true}, {"t": "Efekt moderacji", "c": false}, {"t": "Efekt mediacji", "c": false}, {"t": "Efekt placebo", "c": false}], "exp": "Gdy prawie wszyscy mają wynik maksymalny, narzędzie nie różnicuje — nie da się wykryć efektu."},
+  {"q": "Który z wymienionych efektów eksperymentalnych powoduje, że wyniki badania nie nadają się do interpretacji?", "opts": [{"t": "Efekt podłogi", "c": true}, {"t": "Efekt mediacji", "c": false}, {"t": "Efekt Cohena", "c": false}, {"t": "Efekt moderacji", "c": false}], "exp": "Lustrzane odbicie efektu sufitu — prawie wszyscy mają wynik minimalny."},
+  {"q": "Badacz chce wykazać, że osoby na wysokich stanowiskach mają wyższe poczucie własnej atrakcyjności i dlatego mają więcej przyjaciół. Poczucie atrakcyjności jest tu:", "opts": [{"t": "mediatorem", "c": true}, {"t": "zmienną niezależną", "c": false}, {"t": "zmienną zależną", "c": false}, {"t": "kowariantem", "c": false}], "exp": "„Dlatego” = mechanizm pośredniczący: stanowisko → atrakcyjność → przyjaciele."},
+  {"q": "Badacz sprawdza, czy stres obniża koncentrację, a w konsekwencji — wyniki w trudnych testach inteligencji. Zmienną „stres” nazwiemy:", "opts": [{"t": "zmienną niezależną", "c": true}, {"t": "zmienną zależną", "c": false}, {"t": "mediatorem", "c": false}, {"t": "moderatorem", "c": false}], "exp": "Stres to początek łańcucha; mediatorem jest koncentracja."},
+  {"q": "Moderator odpowiada na pytanie:", "opts": [{"t": "kiedy (w jakich warunkach) występuje dana zależność", "c": true}, {"t": "dlaczego (przez jaki mechanizm) występuje dana zależność", "c": false}, {"t": "jaka jest siła zależności dwóch zmiennych", "c": false}, {"t": "która z dwóch zmiennych niezależnych silniej wpływa na zmienną zależną", "c": false}], "exp": "Moderator = „kiedy/u kogo”, mediator = „dlaczego/przez co”."},
+  {"q": "W jakim celu dokonuje się analizy mediacji?", "opts": [{"t": "By określić, czy wpływ zmiennej niezależnej na zależną jest bezpośredni, czy pośredniczony przez inną zmienną", "c": true}, {"t": "By określić, czy zmienne są ze sobą skorelowane", "c": false}, {"t": "By określić, czy istnieje związek między zmienną niezależną a zależną", "c": false}, {"t": "By określić siłę i kierunek związku między zmiennymi", "c": false}], "exp": "Mediacja pyta o mechanizm: X → M → Y."},
+  {"q": "Jakich planów badawczych wymaga testowanie hipotez o moderacji podstawowego efektu przez inną zmienną?", "opts": [{"t": "Eksperymentów złożonych", "c": true}, {"t": "Eksperymentów prostych w planie grup niezależnych", "c": false}, {"t": "Eksperymentów prostych w planie powtarzanych pomiarów", "c": false}, {"t": "Eksperymentów naturalnych", "c": false}], "exp": "Moderację testuje interakcja — a ta wymaga co najmniej dwóch czynników (plan czynnikowy)."},
+  {"q": "Jaką zmienną jest moderator w badaniu prowadzonym w planie złożonego eksperymentu?", "opts": [{"t": "Niezależną (czynnikiem)", "c": true}, {"t": "Zależną", "c": false}, {"t": "Zakłócającą (uboczną)", "c": false}, {"t": "Objaśnianą", "c": false}], "exp": "Moderator to drugi czynnik — jego interakcja z pierwszym pokazuje moderację."},
+  {"q": "Jaką zmienną jest mediator w planach pojedynczych badań eksperymentalnych testujących mediację (analizowanych regresją)?", "opts": [{"t": "Zależną", "c": true}, {"t": "Niezależną", "c": false}, {"t": "Moderującą", "c": false}, {"t": "Czynnikiem", "c": false}], "exp": "Mediatora się nie manipuluje, tylko mierzy — w pierwszym kroku jest zmienną zależną (X → M), potem predyktorem Y."},
+  {"q": "Które zdanie jest prawdziwe?", "opts": [{"t": "Odrzucając H₀, prowizorycznie (do kolejnego sprawdzianu) przyjmujemy, że hipoteza alternatywna trafnie opisuje zależności", "c": true}, {"t": "Współliniowość zmiennych niezależnych jest poważnym problemem w złożonych planach eksperymentalnych, dlatego trzeba ją zawsze sprawdzać wskaźnikiem VIF", "c": false}, {"t": "Eksperymenty złożone testują hipotezy dotyczące mediatorów (zmiennych pośredniczących) podstawowego efektu zmiennej niezależnej", "c": false}, {"t": "Eksploracyjna analiza czynnikowa pozwala na testowanie hipotez o istnieniu moderatora", "c": false}], "exp": "W eksperymencie czynniki są manipulowane niezależnie (brak współliniowości); złożone plany testują moderatory, nie mediatory."},
+  {"q": "Które zdanie jest NIEPRAWDZIWE?", "opts": [{"t": "Złożone analizy statystyczne (np. regresji) pozwalają wyciągać wnioski przyczynowo-skutkowe z danych korelacyjnych", "c": true}, {"t": "W psychologii pojedyncze zmienne zwykle wyjaśniają niewielką część zmienności wyjaśnianego zjawiska", "c": false}, {"t": "Tylko w bardzo uzasadnionych przypadkach należy stosować plany eksperymentalne o więcej niż dwóch czynnikach jednocześnie", "c": false}, {"t": "Analizy mediacji powinny być prowadzone na danych z badań realizowanych w planach eksperymentalnych (z manipulacją)", "c": false}], "exp": "Żadna analiza nie zamieni danych korelacyjnych w dowód przyczynowości."},
+  {"q": "W jakim celu stosuje się rotację w eksploracyjnej analizie czynnikowej?", "opts": [{"t": "Aby uzyskać lepszą interpretację czynników", "c": true}, {"t": "Aby zwiększyć liczbę zmiennych w modelu", "c": false}, {"t": "Aby zmniejszyć liczbę wyznaczonych czynników", "c": false}, {"t": "Aby zaoszczędzić czas potrzebny do wykonania analizy", "c": false}], "exp": "Rotacja nie zmienia liczby czynników, tylko „obraca” je tak, by ładunki były łatwiejsze do odczytania."},
+  {"q": "Czy eksploracyjna analiza czynnikowa to inna nazwa analizy składowych głównych?", "opts": [{"t": "Nie — analiza składowych głównych jest częścią eksploracyjnej analizy czynnikowej", "c": true}, {"t": "Tak, to ta sama metoda", "c": false}, {"t": "Nie, są to metody zupełnie różne", "c": false}, {"t": "Eksploracyjna analiza czynnikowa jest ulepszoną wersją analizy składowych głównych", "c": false}], "exp": "W SPSS składowe główne to jedna z metod wyodrębniania czynników w procedurze analizy czynnikowej. (Formalnie to różne modele, ale z podanych opcji ta jest właściwa.)"}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#4c1d95'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#6d28d9'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#7c3aed'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

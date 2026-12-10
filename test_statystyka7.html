@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANOVA dwuczynnikowa — plany, efekty i interakcje – Zaawansowana analiza statystyczna</title>
+<style>
+  :root {
+    --blue:   #7c3aed;
+    --blue2:  #6d28d9;
+    --blue3:  #c4b5fd;
+    --blue4:  #ede9fe;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fbfaff;
+    --border: #e2dcf5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f5f3ff;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f5f3ff;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #ddd6fe;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #4c1d95; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f5f3ff; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #4c1d95; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4c1d95, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(109,40,217,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #4c1d95; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="statystyka-testy.html">← Wróć do listy testów</a>
+  <h1>📈 Zaawansowana analiza statystyczna</h1>
+  <p>Test 7 · 22 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">D · ANOVA 2</div>
+    <h2>ANOVA dwuczynnikowa — plany, efekty i interakcje</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (egzamin: 40 pytań zamkniętych, cztery odpowiedzi). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>plany czynnikowe, efekty główne, interakcja, wykresy, rodzaje interakcji, nurkowie, kawa × sen</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>22 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 22</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/22</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Ile komórek (warunków) ma plan 2 × 3?", "opts": [{"t": "6", "c": true}, {"t": "5", "c": false}, {"t": "3", "c": false}, {"t": "8", "c": false}], "exp": "Liczba komórek = poziomy A × poziomy B = 2 × 3."},
+  {"q": "Jakie dwie przewagi ma jedna dwuczynnikowa ANOVA nad dwiema osobnymi jednoczynnikowymi?", "opts": [{"t": "Widzi interakcję i ma mniej szumu", "c": true}, {"t": "Nie wymaga sprawdzania założeń i jest szybsza w SPSS", "c": false}, {"t": "Ma zawsze więcej stopni swobody i nie wymaga post hoc", "c": false}, {"t": "Pozwala pominąć jeden z czynników i liczyć tylko jeden", "c": false}], "exp": "Drugi czynnik „zabiera” część zróżnicowania z błędu (mniej szumu), a do tego widać efekt łączny — interakcję."},
+  {"q": "Czym charakteryzuje się plan wewnątrzgrupowy (powtarzanych pomiarów)?", "opts": [{"t": "Ci sami ludzie biorą udział we wszystkich warunkach", "c": true}, {"t": "Każdy warunek bada inna, losowo dobrana grupa osób", "c": false}, {"t": "Jeden czynnik jest międzygrupowy, a drugi wewnątrzgrupowy", "c": false}, {"t": "Badani sami wybierają warunek, w którym chcą wziąć udział", "c": false}], "exp": "Międzygrupowy = różni ludzie w różnych warunkach; mieszany = jeden czynnik taki, drugi taki."},
+  {"q": "Ile efektów testuje ANOVA trójczynnikowa?", "opts": [{"t": "7 — 3 główne, 3 interakcje dwuczynnikowe i 1 trójczynnikowa", "c": true}, {"t": "3 — po jednym efekcie głównym dla każdego czynnika", "c": false}, {"t": "6 — 3 efekty główne i 3 interakcje dwuczynnikowe", "c": false}, {"t": "4 — 3 efekty główne i jedna wspólna interakcja", "c": false}], "exp": "A, B, C, A×B, A×C, B×C i A×B×C."},
+  {"q": "Jakie trzy wyniki F daje dwuczynnikowa ANOVA?", "opts": [{"t": "Efekt główny A, efekt główny B i interakcję A × B", "c": true}, {"t": "Efekt A, efekt B oraz test jednorodności wariancji błędu", "c": false}, {"t": "Efekt międzygrupowy, wewnątrzgrupowy i ogólny", "c": false}, {"t": "Dwa efekty proste i jeden efekt główny prosty", "c": false}], "exp": "Każdy z tych trzech efektów ma własne F, p i η²p."},
+  {"q": "Na czym polega efekt główny czynnika?", "opts": [{"t": "Na wpływie czynnika uśrednionym po poziomach drugiego", "c": true}, {"t": "Na wpływie czynnika tylko na jednym poziomie drugiego czynnika", "c": false}, {"t": "Na tym, że efekt czynnika zależy od poziomu drugiego czynnika", "c": false}, {"t": "Na różnicy między największą i najmniejszą średnią w komórkach", "c": false}], "exp": "Efekt główny porównuje średnie brzegowe (uśrednione po drugim czynniku)."},
+  {"q": "Czym jest interakcja dwóch czynników?", "opts": [{"t": "Sytuacją, gdy efekt jednego czynnika zależy od poziomu drugiego", "c": true}, {"t": "Sytuacją, gdy oba czynniki mają istotne efekty główne naraz", "c": false}, {"t": "Korelacją między dwiema zmiennymi niezależnymi w badaniu", "c": false}, {"t": "Wpływem zmiennej zależnej na poziom obu czynników", "c": false}], "exp": "Interakcja to „to zależy”: np. kawa pomaga bardziej niewyspanym niż wyspanym."},
+  {"q": "Kawa × sen: kawa podnosi wynik wyspanych o 1 pkt, a niewyspanych o 6 pkt. Ile wynosi „różnica różnic”?", "opts": [{"t": "5", "c": true}, {"t": "7", "c": false}, {"t": "6", "c": false}, {"t": "1", "c": false}], "exp": "Interakcja to różnica efektów: 6 − 1 = 5. Gdyby interakcji nie było, wyszłoby 0."},
+  {"q": "Na wykresie średnich linie są idealnie równoległe. Co to sugeruje?", "opts": [{"t": "Brak interakcji", "c": true}, {"t": "Silną interakcję krzyżową", "c": false}, {"t": "Brak efektów głównych", "c": false}, {"t": "Niejednorodność wariancji", "c": false}], "exp": "Równoległe linie = efekt jednego czynnika jest taki sam na każdym poziomie drugiego. Decyduje jednak test F."},
+  {"q": "Nurkowie (Godden i Baddeley, 1975) uczyli się słów na lądzie lub pod wodą. Co pokazało badanie?", "opts": [{"t": "Pamięć zależną od kontekstu — istotną interakcję przy nieistotnych efektach głównych", "c": true}, {"t": "Że pod wodą pamięta się zawsze gorzej — istotny efekt główny miejsca nauki", "c": false}, {"t": "Że na lądzie pamięta się zawsze lepiej — istotne oba efekty główne i brak interakcji", "c": false}, {"t": "Że miejsce nauki i odtwarzania nie ma znaczenia dla zapamiętywania żadnych słów", "c": false}], "exp": "Lepiej pamiętali tam, gdzie się uczyli: interakcja F(1, 12) = 22,00, p < 0,001."},
+  {"q": "Czym różni się interakcja porządkowa od krzyżowej?", "opts": [{"t": "W porządkowej linie nie przecinają się w badanym zakresie, w krzyżowej — przecinają", "c": true}, {"t": "W porządkowej linie się przecinają, a w krzyżowej są zawsze idealnie równoległe", "c": false}, {"t": "Porządkowa dotyczy skali porządkowej, a krzyżowa dotyczy skal ilościowych", "c": false}, {"t": "Porządkowa ma jeden efekt główny, a krzyżowa zawsze ma dwa efekty główne", "c": false}], "exp": "Krzyżowa: kierunek efektu się odwraca. Porządkowa: zmienia się tylko jego wielkość."},
+  {"q": "Czym jest interakcja „czysta”?", "opts": [{"t": "Efekty główne się znoszą, a wpływ czynnika całkowicie się odwraca", "c": true}, {"t": "Interakcja, w której oba efekty główne są istotne i bardzo duże", "c": false}, {"t": "Interakcja, która występuje bez żadnych wyników odstających", "c": false}, {"t": "Interakcja wykryta w idealnie równolicznych grupach badanych", "c": false}], "exp": "Jak u nurków: średnie brzegowe równe, a w komórkach wyraźny „krzyż”."},
+  {"q": "Czym jest interakcja trójczynnikowa?", "opts": [{"t": "Sytuacją, gdy interakcja dwóch czynników zależy od trzeciego", "c": true}, {"t": "Sumą trzech interakcji dwuczynnikowych w jednym modelu", "c": false}, {"t": "Sytuacją, gdy wszystkie trzy efekty główne są istotne", "c": false}, {"t": "Efektem trzeciego czynnika uśrednionym po poziomach dwóch pozostałych czynników", "c": false}], "exp": "Np. interakcja kawa × sen jest inna u kobiet, a inna u mężczyzn."},
+  {"q": "W modelu y = μ + α + β + (αβ) + ε, co oznacza (αβ)?", "opts": [{"t": "Efekt interakcji czynników", "c": true}, {"t": "Efekt główny czynnika A", "c": false}, {"t": "Błąd losowy wyniku", "c": false}, {"t": "Średnią ogólną", "c": false}], "exp": "μ — średnia ogólna, α i β — efekty główne, (αβ) — interakcja, ε — błąd."},
+  {"q": "Średnie w planie 2 × 2: A1B1 = 10, A1B2 = 20, A2B1 = 10, A2B2 = 20. Czego się spodziewać?", "opts": [{"t": "Tylko efektu głównego B", "c": true}, {"t": "Tylko efektu głównego A", "c": false}, {"t": "Tylko interakcji A × B", "c": false}, {"t": "Obu efektów głównych i interakcji", "c": false}], "exp": "B2 zawsze o 10 wyżej, a A nic nie zmienia — linie równoległe i nakładają się."},
+  {"q": "Średnie w planie 2 × 2: A1B1 = 10, A1B2 = 10, A2B1 = 10, A2B2 = 20. Czego się spodziewać?", "opts": [{"t": "Obu efektów głównych i interakcji", "c": true}, {"t": "Tylko efektu głównego A", "c": false}, {"t": "Tylko interakcji, bez efektów głównych", "c": false}, {"t": "Żadnego efektu", "c": false}], "exp": "Efekt B jest tylko na poziomie A2 (0 vs 10) → interakcja; średnie brzegowe też się różnią (10 vs 15)."},
+  {"q": "Kawa × sen: bez kawy wyspani 16, niewyspani 9; z kawą wyspani 17, niewyspani 15. Ile wynosi średnia brzegowa „z kawą”?", "opts": [{"t": "16", "c": true}, {"t": "12,5", "c": false}, {"t": "17", "c": false}, {"t": "32", "c": false}], "exp": "Średnia brzegowa = (17 + 15) : 2 = 16 (bez kawy: (16 + 9) : 2 = 12,5)."},
+  {"q": "Interakcja jest istotna. Jak traktować efekty główne?", "opts": [{"t": "Ostrożnie — efekt czynnika „zależy”, więc średnia może być myląca", "c": true}, {"t": "Jako najważniejszy wynik — interakcję zwykle się pomija w raporcie", "c": false}, {"t": "Jako nieistotne z definicji, nawet jeśli mają bardzo niskie p", "c": false}, {"t": "Jako dowód, że interakcja jest artefaktem złego doboru próby", "c": false}], "exp": "Gdy efekt zależy od drugiego czynnika, uśrednianie może ukrywać to, co ważne (jak u nurków)."},
+  {"q": "Na wykresie linie wyraźnie się zbiegają. Czy to wystarczy, by ogłosić interakcję?", "opts": [{"t": "Nie — o interakcji decyduje test F i jego p", "c": true}, {"t": "Tak — nierównoległe linie zawsze oznaczają istotną interakcję", "c": false}, {"t": "Tak, ale tylko wtedy, gdy linie przecinają się w środku wykresu", "c": false}, {"t": "Nie — interakcję widać wyłącznie na wykresie słupkowym", "c": false}], "exp": "Wykres podpowiada, test rozstrzyga — linie mogą się zbiegać przez przypadek (szum)."},
+  {"q": "Badacz chce sprawdzić, czy efekt treningu (tak/nie) na wynik zależy od płci. Którą analizę wybrać?", "opts": [{"t": "ANOVĘ dwuczynnikową i patrzeć na interakcję", "c": true}, {"t": "Dwa osobne testy t: jeden dla kobiet, drugi dla mężczyzn", "c": false}, {"t": "Korelację Pearsona między treningiem a płcią badanych", "c": false}, {"t": "Test χ² dla tabeli trening × płeć", "c": false}], "exp": "Pytanie „czy efekt zależy od…” to pytanie o interakcję — testuje ją dwuczynnikowa ANOVA."},
+  {"q": "Jakie wyniki uzyskano w badaniu nurków?", "opts": [{"t": "Efekty główne nieistotne, interakcja F(1, 12) = 22,00, p < 0,001", "c": true}, {"t": "Efekt główny miejsca nauki F(1, 12) = 22,00, interakcja nieistotna", "c": false}, {"t": "Oba efekty główne istotne, interakcja F(1, 12) = 0,22, p = 0,64", "c": false}, {"t": "Efekt główny miejsca odtwarzania i interakcja — oba p < 0,05", "c": false}], "exp": "Klasyczna interakcja czysta — znaczenie ma zgodność kontekstu, a nie samo miejsce."},
+  {"q": "W planie mieszanym:", "opts": [{"t": "jeden czynnik jest międzygrupowy, a drugi wewnątrzgrupowy", "c": true}, {"t": "wszyscy badani biorą udział we wszystkich warunkach eksperymentu", "c": false}, {"t": "każda osoba trafia do innej komórki niż pozostałe", "c": false}, {"t": "czynniki są mierzone na skalach ilościowych", "c": false}], "exp": "Np. płeć (różni ludzie) × pomiar przed/po (ci sami ludzie)."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#4c1d95'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#6d28d9'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#7c3aed'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

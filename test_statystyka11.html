@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test próbny od wykładowcy + pytania w tym stylu – Zaawansowana analiza statystyczna</title>
+<style>
+  :root {
+    --blue:   #7c3aed;
+    --blue2:  #6d28d9;
+    --blue3:  #c4b5fd;
+    --blue4:  #ede9fe;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fbfaff;
+    --border: #e2dcf5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f5f3ff;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f5f3ff;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #ddd6fe;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #4c1d95; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f5f3ff; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #4c1d95; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4c1d95, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(109,40,217,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #4c1d95; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="statystyka-testy.html">← Wróć do listy testów</a>
+  <h1>📈 Zaawansowana analiza statystyczna</h1>
+  <p>Test 11 · 20 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">EGZAMIN · TEST PRÓBNY</div>
+    <h2>Test próbny od wykładowcy + pytania w tym stylu</h2>
+    <p>Pierwsze 12 pytań to test próbny pokazany przez wykładowcę, pozostałe 8 to pytania w tym samym stylu z wykładów 1–2. Jedna poprawna z czterech.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>12 pytań z testu próbnego (pomiar, rozkłady, CTG, χ², df, testowanie hipotez) i 8 pytań w tym samym stylu z wykładów 1–2</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>20 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 20</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/20</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Które z poniższych zdań jest FAŁSZYWE?", "opts": [{"t": "Każdy rozkład dwumianowy można przekształcić na rozkład normalny", "c": true}, {"t": "Rozkład dwumianowy i rozkład normalny są opisane przez dokładnie dwa parametry", "c": false}, {"t": "Rozkład normalny opisuje zmienne ciągłe, podczas gdy rozkład dwumianowy opisuje zmienne dyskretne", "c": false}, {"t": "Istnieje nieskończenie wiele rozkładów dwumianowych i rozkładów normalnych", "c": false}], "exp": "Rozkład dwumianowy można normalnym najwyżej PRZYBLIŻYĆ (przy dużym n), a nie przekształcić. Pozostałe zdania są prawdziwe: dwumianowy ma parametry n i p, normalny μ i σ."},
+  {"q": "Czego dowodzi Centralne Twierdzenie Graniczne (CTG) w analizie statystycznej?", "opts": [{"t": "Że wraz ze wzrostem wielkości próby rozkład średnich z prób dąży do normalnego, niezależnie od kształtu rozkładu w populacji", "c": true}, {"t": "Że odchylenie standardowe rośnie liniowo wraz z rozmiarem badanej próby", "c": false}, {"t": "Że na krańcach każdego rozkładu znajduje się dokładnie 5% błędnych pomiarów", "c": false}, {"t": "Że absolutnie każda cecha fizyczna człowieka w naturze musi mieć idealny rozkład normalny, niezależnie od wielkości populacji", "c": false}], "exp": "CTG dotyczy rozkładu ŚREDNICH z prób, a nie pojedynczych wyników czy cech w naturze."},
+  {"q": "Jakie dwie kluczowe wielkości są porównywane wewnątrz każdej komórki przy liczeniu statystyki chi-kwadrat?", "opts": [{"t": "Liczebności empiryczne (zaobserwowane) oraz liczebności oczekiwane przy pełnej niezależności zmiennych", "c": true}, {"t": "Proporcje zmienności wewnątrzgrupowej względem zmienności międzygrupowej, policzone osobno dla każdego wiersza tabeli", "c": false}, {"t": "Prawdopodobieństwo trafienia z prawdopodobieństwem odrzucenia hipotezy zerowej", "c": false}, {"t": "Odchylenie standardowe oraz wariancja obserwacji zebranych w danej komórce (polu) tabeli", "c": false}], "exp": "χ² = Σ (O − E)² : E — w każdej komórce porównujemy O (zaobserwowane) z E (oczekiwane przy braku związku)."},
+  {"q": "Jeżeli, znając wartość zmiennej X (i używając dowolnej wiedzy lub funkcji matematycznej), nie przewidzimy Y lepiej niż losowym zgadywaniem, to znaczy, że:", "opts": [{"t": "Zmienne X i Y są od siebie statystycznie niezależne", "c": true}, {"t": "Związek między nimi jest nieliniowy, więc predykcja jest niemożliwa przy modelu liniowym", "c": false}, {"t": "Zmienne X i Y mają identyczne średnie i odchylenia standardowe", "c": false}, {"t": "Zmienne X i Y są ze sobą skorelowane ujemnie (korelacja mniejsza od 0)", "c": false}], "exp": "Skoro nie pomaga ŻADNA funkcja (także nieliniowa), X nie niesie informacji o Y — to definicja niezależności."},
+  {"q": "Kiedy możemy dokonać standaryzacji, czyli zamienić wyniki na odległości od średniej mierzone w odchyleniach standardowych?", "opts": [{"t": "Zawsze, jeżeli dane są liczbami", "c": true}, {"t": "Tylko wtedy, gdy rozkład zmiennej nie różni się istotnie od rozkładu normalnego", "c": false}, {"t": "Tylko wtedy, gdy dane można podzielić na grupy o jednorodnych wariancjach", "c": false}, {"t": "Każde dane można standaryzować, mogą to być nawet dane jakościowe", "c": false}], "exp": "Wykład: „każdy rozkład można standaryzować” — ale rozkład nienormalny po standaryzacji nadal nie jest normalny. Dane jakościowe (np. kolory) się nie nadają."},
+  {"q": "W jakiej dziedzinie nauki po raz pierwszy przyjęto, że pojedynczy pomiar jest obarczony błędem, a najlepszym przybliżeniem prawdy jest średnia z wielu obserwacji?", "opts": [{"t": "W astronomii (przy wyznaczaniu położenia ciał niebieskich)", "c": true}, {"t": "W psychometrii (przy badaniu inteligencji)", "c": false}, {"t": "W genetyce (przy liczeniu proporcji odmian groszku przez Mendla)", "c": false}, {"t": "W ekonomii (przy wyliczaniu średnich cen towarów)", "c": false}], "exp": "Astronomowie (m.in. Cotes) uśredniali pomiary, bo instrumenty i zmysły dawały różne wyniki."},
+  {"q": "Dlaczego statystyczne testowanie hipotez nazywa się „procedurą decyzyjną”?", "opts": [{"t": "Bo badacz w warunkach niepewności podejmuje decyzję zero-jedynkową (odrzucić lub utrzymać H₀), godząc się na ryzyko błędu I lub II rodzaju", "c": true}, {"t": "Bo każdy wynik testu pozwala ze 100-procentową pewnością poznać prawdziwy mechanizm działający w populacji, niezależnie od wielkości próby i poziomu istotności", "c": false}, {"t": "Bo program statystyczny decyduje automatycznie za badacza o sensowności wyników i koryguje dane wejściowe (np. w SPSS)", "c": false}, {"t": "Bo uczestnicy badania samodzielnie decydują o swoim przydziale do poszczególnych warunków eksperymentalnych", "c": false}], "exp": "Test kończy się decyzją o H₀ — zawsze z pewnym ryzykiem pomyłki (α, β)."},
+  {"q": "Dlaczego przy rozkładzie normalnym posługujemy się funkcją gęstości, a prawdopodobieństwo liczymy dla przedziałów, a nie punktów?", "opts": [{"t": "Bo przy zmiennej ciągłej prawdopodobieństwo uzyskania jednej, idealnie dokładnej wartości wynosi zero", "c": true}, {"t": "Bo zmienne o rozkładzie normalnym przyjmują wyłącznie wartości ułamkowe, a nigdy wartości całkowite ani równe zeru", "c": false}, {"t": "Bo całkowite pole pod krzywą rozkładu normalnego jest zawsze równe dokładnie jeden", "c": false}, {"t": "Bo ten rozkład opisuje zmienne dyskretne, podzielone na z góry znane przedziały", "c": false}], "exp": "Pole pod krzywą = 1 to prawda, ale nie wyjaśnia, czemu liczymy przedziały. Kluczowe: P(dokładnie x) = 0 dla zmiennej ciągłej."},
+  {"q": "Co jest warunkiem koniecznym, aby pojęcie pomiaru miało sens, i jaką cechę muszą mieć jego wyniki?", "opts": [{"t": "Możliwość porównywania, a wyniki muszą być intersubiektywnie komunikowalne", "c": true}, {"t": "Zebranie dużej próby, a wyniki muszą potwierdzać hipotezę badacza", "c": false}, {"t": "Subiektywna ocena badacza, a wyniki muszą pozostać całkowicie poufne", "c": false}, {"t": "Precyzja narzędzia, a wyniki muszą być wyrażone wyłącznie liczbowo", "c": false}], "exp": "Pomiar to porównywanie (odwzorowanie relacji), a jego wynik musi być zrozumiały tak samo dla różnych osób."},
+  {"q": "Co jest główną cechą zjawisk niedeterministycznych (probabilistycznych)?", "opts": [{"t": "W tych samych warunkach mogą zajść różne wyniki, każdy z określonym prawdopodobieństwem", "c": true}, {"t": "Zawsze prowadzą do dokładnie tego samego wyniku przy tych samych warunkach początkowych", "c": false}, {"t": "Rządzą się wyłącznie zasadą zera i jedynki, czyli zdarzenie zachodzi albo nie", "c": false}, {"t": "Są całkowicie chaotyczne i nie da się ich w żaden sposób modelować matematycznie", "c": false}], "exp": "Identyczne warunki → rozkład różnych wyników. Takie zjawiska bada psychologia."},
+  {"q": "Czym są stopnie swobody (df) i dlaczego przy wyznaczaniu średniej dla N osób wynoszą one N − 1?", "opts": [{"t": "To liczba wartości, które mogą się swobodnie zmieniać: gdy znamy średnią N liczb, dowolne może być tylko N − 1, a ostatnia wynika ze średniej", "c": true}, {"t": "To techniczny odsetek błędów urządzenia pomiarowego, który zawsze obniża moc każdej wyselekcjonowanej próby N", "c": false}, {"t": "To wymiar macierzy potrzebnej do wyliczenia odchylenia całkowitego przy założeniu rozkładu jednostajnego", "c": false}, {"t": "To dozwolony margines manipulowania wynikami; N − 1 oznacza, że można odrzucić jednego skrajnego badanego z każdej grupy przed policzeniem średniej", "c": false}], "exp": "Jeśli średnia 3 liczb to 5, a dwie to 4 i 6, trzecia musi wynosić 5 — nie jest już „swobodna”."},
+  {"q": "Na jakiej matematycznej relacji opiera się powiązanie standardowego rozkładu normalnego z rozkładem chi-kwadrat?", "opts": [{"t": "Chi-kwadrat dla k stopni swobody to suma kwadratów k niezależnych zmiennych o standardowym rozkładzie normalnym", "c": true}, {"t": "Oba rozkłady opisują te same zdarzenia dwumianowe i są wobec siebie lustrzanym odbiciem wokół osi Y na wykresie gęstości", "c": false}, {"t": "Rozkład normalny to wielokrotność rozkładu chi-kwadrat podzielona przez medianę badanej próby", "c": false}, {"t": "Wyciągając pierwiastek z rozkładu normalnego, dostajemy rozkład chi-kwadrat o tej samej symetrii", "c": false}], "exp": "z² ma rozkład χ²(1); suma k takich kwadratów — χ²(k). Dlatego χ² jest prawoskośny i nieujemny."},
+  {"q": "Na czym polegała geometryczna intuicja Cotesa dotycząca średniej z pomiarów?", "opts": [{"t": "Średnia to środek ciężkości, który równoważy wszystkie pomiary", "c": true}, {"t": "Średnia to wartość, która w serii pomiarów występuje najczęściej", "c": false}, {"t": "Średnia to punkt dzielący pomiary na dwie równe liczebnie połowy", "c": false}, {"t": "Średnia to połowa odległości między pomiarem skrajnym a najmniejszym", "c": false}], "exp": "Średnia jak punkt podparcia wagi — dlatego suma odchyleń od niej wynosi 0. Najczęstsza wartość to modalna, a „połowa” to mediana."},
+  {"q": "Co Quetelet zrobił z pomiarami obwodu klatki piersiowej 5738 szkockich żołnierzy, co uznaje się za przełom?", "opts": [{"t": "Uznał różnice między żołnierzami za „błędy”, a średnią za „prawdziwego żołnierza”", "c": true}, {"t": "Wykazał, że obwód klatki ma rozkład skośny, więc średnia jest bezużyteczna jako opis armii", "c": false}, {"t": "Udowodnił, że każdy żołnierz ma obwód równy dokładnie średniej całej armii", "c": false}, {"t": "Po raz pierwszy policzył korelację obwodu klatki z wiekiem żołnierzy", "c": false}], "exp": "Teza Queteleta: obserwacje różnych ludzi to jak pomiary jednej wartości obarczone błędem."},
+  {"q": "Jak, według wykładu, powstaje rozkład t z rozkładów z i chi-kwadrat?", "opts": [{"t": "Jako iloraz zmiennej z i pierwiastka z χ² podzielonego przez df", "c": true}, {"t": "Jako suma kwadratów k niezależnych zmiennych z rozkładu z", "c": false}, {"t": "Jako iloraz dwóch zmiennych χ² podzielonych przez swoje df", "c": false}, {"t": "Jako różnica dwóch zmiennych z podzielona przez ich średnią arytmetyczną", "c": false}], "exp": "Suma kwadratów z to χ², a iloraz dwóch przeskalowanych χ² to F. Dla t: z : √(χ²/df)."},
+  {"q": "Czym, w ujęciu matematycznym, jest rozkład F?", "opts": [{"t": "Ilorazem dwóch zmiennych χ², z których każdą podzielono przez jej stopnie swobody", "c": true}, {"t": "Sumą kwadratów kilku niezależnych zmiennych o standardowym rozkładzie normalnym", "c": false}, {"t": "Ilorazem zmiennej z i pierwiastka ze zmiennej χ² podzielonej przez jej df", "c": false}, {"t": "Rozkładem średnich z bardzo wielu prób pobranych z dowolnej populacji", "c": false}], "exp": "F = (χ²₁/df₁) : (χ²₂/df₂) — iloraz dwóch wariancji. Stąd F w ANOVIE = MS między : MS wewnątrz."},
+  {"q": "Ile wynosi wartość oczekiwana kwadratu zmiennej o standardowym rozkładzie normalnym?", "opts": [{"t": "1", "c": true}, {"t": "0", "c": false}, {"t": "0,5", "c": false}, {"t": "1,96", "c": false}], "exp": "Średnia z wynosi 0, ale średnia z² to wariancja z, czyli 1. Dlatego χ² z k składników ma średnią k."},
+  {"q": "Statystykę χ² policzono dla tabeli 2 × 3. Z jakim rozkładem chi-kwadrat ją porównać według Fishera?", "opts": [{"t": "Z takim, który ma tyle stopni swobody co tabela, czyli 2", "c": true}, {"t": "Z rozkładem o 6 stopniach swobody, bo tabela ma 6 komórek", "c": false}, {"t": "Z rozkładem o 5 stopniach swobody, czyli liczba komórek minus 1", "c": false}, {"t": "Z rozkładem normalnym, bo χ² przy dużej próbie jest symetryczny", "c": false}], "exp": "Odpowiedź Fishera: tyle df, ile ma tabela — (2 − 1) × (3 − 1) = 2."},
+  {"q": "Jakie narzędzia są według wykładu typowe dla teorii fenomenologicznej (np. leksykalnych teorii osobowości)?", "opts": [{"t": "Operacjonalizacja, analiza korelacyjna i czynnikowa, psychometria", "c": true}, {"t": "Logika dedukcyjna, eksperyment i falsyfikacja wyprowadzonych przewidywań", "c": false}, {"t": "Wyłącznie obserwacja jakościowa bez żadnego pomiaru ilościowego", "c": false}, {"t": "Modele deterministyczne z fizyki klasycznej i mechaniki nieba", "c": false}], "exp": "Fenomenologiczna pyta: „czym jest konstrukt i w jaką sieć zależności się wpisuje?”. Dedukcja i eksperyment to narzędzia teorii nomologiczno-dedukcyjnej."},
+  {"q": "Do czego, według wykładu, NIE służy testowanie istotności statystycznej?", "opts": [{"t": "Do porównywania pojedynczych obiektów", "c": true}, {"t": "Do wnioskowania z próby o populacji", "c": false}, {"t": "Do decydowania o odrzuceniu H₀", "c": false}, {"t": "Do oceny, czy różnica mogła być przypadkiem", "c": false}], "exp": "Istotność dotyczy statystyk z próby i wnioskowania o populacji. Gdy znamy całą populację, testowanie zwykle nie jest potrzebne."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#4c1d95'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#6d28d9'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#7c3aed'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>

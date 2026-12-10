@@ -18,6 +18,7 @@ window.RECALL_DECK = {
   ],
   "hub": "swps-statystyka.html",
   "hubName": "Zaawansowana analiza statystyczna",
+  "testHref": "statystyka-testy.html",
   "key": "statystyka_recall_v1",
   "cats": [
    {

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Założenia, post hoc i siła efektu w ANOVIE – Zaawansowana analiza statystyczna</title>
+<style>
+  :root {
+    --blue:   #7c3aed;
+    --blue2:  #6d28d9;
+    --blue3:  #c4b5fd;
+    --blue4:  #ede9fe;
+    --red:    #c1121f;
+    --red2:   #fde8e9;
+    --gray:   #475569;
+    --light:  #fbfaff;
+    --border: #e2dcf5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #f5f3ff;
+    color: #212529;
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, #4c1d95 0%, var(--blue2) 100%);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header .back-link {
+    display: inline-block;
+    color: #fff;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    margin-bottom: 1rem;
+    padding: .5rem 1.15rem;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.45);
+    border-radius: 999px;
+    transition: background .2s, border-color .2s, transform .1s;
+  }
+  header .back-link:hover { background: rgba(255,255,255,.28); border-color: #fff; transform: translateY(-1px); }
+  header h1 {
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-family: sans-serif; }
+
+  #start-screen, #quiz-screen, #result-screen {
+    max-width: 780px;
+    margin: 2rem auto;
+    padding: 0 1rem 3rem;
+  }
+
+  .start-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.12);
+  }
+  .start-card h2 { font-size: 1.4rem; margin-bottom: 1rem; color: var(--blue2); }
+  .start-card p { line-height: 1.7; margin-bottom: .8rem; font-size: .95rem; font-family: sans-serif; color: var(--gray); }
+  .start-card .topics {
+    text-align: left;
+    background: #f5f3ff;
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.2rem 0;
+    border: 1px solid #ddd6fe;
+  }
+  .start-card .topics p { margin-bottom: 0; font-size: .88rem; }
+  .start-card .topics strong { display: block; margin-bottom: .5rem; color: var(--blue2); }
+
+  .level-badge {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: .3rem .9rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--blue2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: .85rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    transition: background .2s, transform .1s;
+    font-family: sans-serif;
+  }
+  .btn:hover { background: #4c1d95; transform: translateY(-1px); }
+  .btn:active { transform: none; }
+
+  .progress-wrap { margin-bottom: 1.2rem; }
+  .progress-bar-bg { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue2), var(--blue3));
+    border-radius: 4px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    color: var(--gray);
+    margin-bottom: .35rem;
+    font-family: sans-serif;
+  }
+
+  .question-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: .78rem;
+    color: var(--blue2);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: .5rem;
+    font-family: sans-serif;
+  }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    margin-bottom: 1.4rem;
+    color: #1a1a1a;
+  }
+
+  .options { display: flex; flex-direction: column; gap: .7rem; }
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    background: var(--light);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: .85rem 1.1rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+    font-family: sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    color: #212529;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--blue3); background: #f5f3ff; }
+  .option-btn .opt-letter { font-weight: 800; color: var(--blue2); min-width: 1.4rem; font-size: 1rem; }
+  .option-btn.correct { background: var(--blue4); border-color: var(--blue2); }
+  .option-btn.wrong { background: var(--red2); border-color: var(--red); }
+  .option-btn.correct .opt-letter { color: #4c1d95; }
+  .option-btn.wrong .opt-letter { color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 1rem;
+    padding: .9rem 1.1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    line-height: 1.6;
+    display: none;
+    font-family: sans-serif;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: var(--blue4); border-left: 4px solid var(--blue2); }
+  .feedback-box.fail { background: var(--red2); border-left: 4px solid var(--red); }
+  .feedback-box strong { display: block; margin-bottom: .3rem; font-size: .95rem; }
+
+  .nav-row { display: flex; justify-content: flex-end; margin-top: 1.2rem; }
+
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(109,40,217,.1);
+    margin-bottom: 1.5rem;
+  }
+  .result-card h2 { font-size: 1.5rem; margin-bottom: .5rem; color: var(--blue2); }
+  .score-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4c1d95, var(--blue2));
+    color: #fff;
+    margin: 1rem auto;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 900;
+    box-shadow: 0 0 30px rgba(109,40,217,.4);
+  }
+  .score-circle .score-num { font-size: 2.8rem; line-height: 1; }
+  .score-circle .score-denom { font-size: 1rem; opacity: .75; font-family: sans-serif; }
+  .grade-label { font-size: 1.4rem; font-weight: 900; margin: .5rem 0; font-family: sans-serif; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .stat-box { background: var(--light); border-radius: 10px; padding: .8rem; font-family: sans-serif; }
+  .stat-box strong { display: block; font-size: 1.4rem; }
+  .stat-box span { font-size: .78rem; color: var(--gray); }
+  .stat-correct strong { color: #4c1d95; }
+  .stat-wrong strong { color: var(--red); }
+
+  .review-list { text-align: left; }
+  .review-item {
+    padding: .8rem 1rem;
+    border-radius: 8px;
+    margin-bottom: .5rem;
+    font-size: .88rem;
+    line-height: 1.5;
+    font-family: sans-serif;
+  }
+  .review-item.ok   { background: var(--blue4); border-left: 3px solid var(--blue2); }
+  .review-item.fail { background: var(--red2);  border-left: 3px solid var(--red); }
+  .review-item .ri-meta { font-size: .75rem; color: var(--gray); margin-bottom: .2rem; }
+
+  @media (max-width: 480px) {
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .question-card { padding: 1.3rem; }
+    .q-text { font-size: .97rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="statystyka-testy.html">← Wróć do listy testów</a>
+  <h1>📈 Zaawansowana analiza statystyczna</h1>
+  <p>Test 6 · 22 pytań</p>
+</header>
+
+<div id="start-screen">
+  <div class="start-card">
+    <div class="level-badge">C · ANOVA 1</div>
+    <h2>Założenia, post hoc i siła efektu w ANOVIE</h2>
+    <p>Pytania jednokrotnego wyboru (jedna poprawna z czterech), jak na sprawdzianie (egzamin: 40 pytań zamkniętych, cztery odpowiedzi). Oparte na notatce z przedmiotu.</p>
+    <div class="topics">
+      <strong>Zakres pytań:</strong>
+      <p>założenia, test Levene’a, Welch, testy post hoc, cherry-picking, d Cohena, η², raport APA i SPSS</p>
+    </div>
+    <p>Po każdej odpowiedzi zobaczysz, czy była poprawna, wraz z <strong>wyjaśnieniem</strong> — dlaczego ta odpowiedź jest poprawna i dlaczego pozostałe nie. Kolejność pytań i odpowiedzi jest losowana. Łącznie <strong>22 pytań</strong>.</p>
+    <button class="btn" id="startBtn">Rozpocznij test</button>
+  </div>
+</div>
+
+<div id="quiz-screen" style="display:none">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progText">Pytanie 1 z 22</span>
+      <span id="scoreText">Wynik: 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progBar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-card">
+    <div class="q-num" id="qNum">Pytanie 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="feedback-box" id="feedbackBox"></div>
+  </div>
+  <div class="nav-row">
+    <button class="btn" id="nextBtn" style="display:none">Następne pytanie &rarr;</button>
+  </div>
+</div>
+
+<div id="result-screen" style="display:none">
+  <div class="result-card">
+    <h2>Wyniki testu</h2>
+    <div class="score-circle">
+      <span class="score-num" id="resFinal">0</span>
+      <span class="score-denom" id="resDenom">/22</span>
+    </div>
+    <div class="grade-label" id="gradeLabel"></div>
+    <div class="result-stats">
+      <div class="stat-box stat-correct"><strong id="resCorrect">0</strong><span>Poprawnych</span></div>
+      <div class="stat-box stat-wrong"><strong id="resWrong">0</strong><span>Niepoprawnych</span></div>
+      <div class="stat-box"><strong id="resPct">0%</strong><span>Skuteczność</span></div>
+    </div>
+    <button class="btn" id="retryBtn">Spróbuj jeszcze raz</button>
+  </div>
+  <div class="result-card" style="padding:2rem">
+    <h2 style="text-align:left;font-size:1.15rem;margin-bottom:1rem">Przegląd odpowiedzi</h2>
+    <div class="review-list" id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {"q": "Które z poniższych NIE jest założeniem jednoczynnikowej ANOVY?", "opts": [{"t": "Normalny rozkład zmiennej niezależnej", "c": true}, {"t": "Jednorodność wariancji w porównywanych grupach", "c": false}, {"t": "Niezależność obserwacji (każdy badany tylko raz)", "c": false}, {"t": "Ilościowa skala pomiaru zmiennej zależnej", "c": false}], "exp": "Zmienna niezależna (czynnik) jest jakościowa — dzieli na grupy. Normalności wymagamy od wyników (reszt) w grupach."},
+  {"q": "Test Levene’a dla krokodyli: F = 4,749, p = 0,058. Jaki wniosek?", "opts": [{"t": "Wariancje można uznać za jednorodne", "c": true}, {"t": "Wariancje są niejednorodne, trzeba użyć Welcha", "c": false}, {"t": "Średnie w grupach istotnie się różnią", "c": false}, {"t": "Rozkład wyników nie jest normalny w grupach", "c": false}], "exp": "p > 0,05 → brak podstaw do odrzucenia H₀ o równości wariancji (choć „ledwo”)."},
+  {"q": "Test Levene’a wyszedł istotny (p = 0,01). Co zrobić w jednoczynnikowej ANOVIE?", "opts": [{"t": "Użyć testu Welcha, a do porównań — np. Games-Howella", "c": true}, {"t": "Nic — istotny Levene oznacza, że wszystko jest w porządku", "c": false}, {"t": "Zrezygnować z porównań i raportować tylko średnie grup", "c": false}, {"t": "Użyć zwykłego F i testu Tukeya, bo są odporne na wszystko", "c": false}], "exp": "Istotny Levene = wariancje niejednorodne. Wtedy F Welcha i post hoc bez założenia równych wariancji."},
+  {"q": "Jak czytać wyniki testów sprawdzających założenia (np. Levene’a, Shapiro-Wilka)?", "opts": [{"t": "Wynik istotny to zła wiadomość — założenie jest złamane", "c": true}, {"t": "Wynik istotny to dobra wiadomość — założenie jest spełnione", "c": false}, {"t": "Liczy się tylko wartość statystyki, a nie wartość p", "c": false}, {"t": "Wynik nieistotny zawsze oznacza zbyt małą próbę", "c": false}], "exp": "W testach założeń H₀ mówi „założenie spełnione”. Jej odrzucenie (p < 0,05) oznacza problem."},
+  {"q": "Czym są testy post hoc?", "opts": [{"t": "Porównaniami par grup z poprawką na wielokrotne porównania", "c": true}, {"t": "Testami sprawdzającymi jednorodność wariancji przed ANOVĄ", "c": false}, {"t": "Hipotezami zaplanowanymi przed zebraniem danych w badaniu", "c": false}, {"t": "Miarami siły efektu liczonymi po istotnym wyniku F", "c": false}], "exp": "Post hoc („po fakcie”) robimy zwykle po istotnym F, żeby ustalić, które średnie się różnią."},
+  {"q": "Na czym polega cherry-picking wyników?", "opts": [{"t": "Liczymy wiele porównań, a opisujemy tylko te istotne", "c": true}, {"t": "Usuwamy z danych wyniki osób, które odstają od średniej", "c": false}, {"t": "Wybieramy test post hoc dopiero po obejrzeniu danych", "c": false}, {"t": "Łączymy kilka małych grup w jedną większą grupę", "c": false}], "exp": "„Zbieranie wisienek” — wybiórcze raportowanie zawyża ryzyko fałszywych odkryć."},
+  {"q": "Które testy post hoc uznaje się za liberalne?", "opts": [{"t": "NIR (LSD) i S-N-K", "c": true}, {"t": "Scheffé i Bonferroni", "c": false}, {"t": "Tukey (HSD) i Scheffé", "c": false}, {"t": "Bonferroni i Games-Howell", "c": false}], "exp": "Liberalne łatwiej znajdują różnice (większe ryzyko błędu I rodzaju). Konserwatywne: Bonferroni, Tukey, Scheffé."},
+  {"q": "Który test post hoc jest najbardziej konserwatywny?", "opts": [{"t": "Scheffé", "c": true}, {"t": "NIR", "c": false}, {"t": "S-N-K", "c": false}, {"t": "Duncan", "c": false}], "exp": "Scheffé najtrudniej „przepuszcza” różnice — najmniejsze ryzyko fałszywego alarmu, ale i najmniejsza moc."},
+  {"q": "Korekta Bonferroniego przy 3 porównaniach i α = 0,05. Jaki próg istotności dla jednego porównania?", "opts": [{"t": "Ok. 0,017", "c": true}, {"t": "0,15", "c": false}, {"t": "0,05", "c": false}, {"t": "0,025", "c": false}], "exp": "Bonferroni dzieli α przez liczbę porównań: 0,05 : 3 ≈ 0,017."},
+  {"q": "Który test post hoc wybrać przy nierównolicznych grupach, ale jednorodnych wariancjach?", "opts": [{"t": "Gabriela albo GT2 Hochberga", "c": true}, {"t": "T2 Tamhane’a albo Games-Howella", "c": false}, {"t": "Wyłącznie NIR (LSD) bez poprawek", "c": false}, {"t": "Test Welcha zamiast post hoc", "c": false}], "exp": "Tamhane i Games-Howell są dla niejednorodnych wariancji. Welch to nie post hoc, tylko odporna wersja F."},
+  {"q": "Jakie są trzy rodzaje miar wielkości efektu?", "opts": [{"t": "Miary różnic, miary związku i miary wyjaśnionej wariancji", "c": true}, {"t": "Miary średnie, miary rozproszenia i miary kształtu rozkładu", "c": false}, {"t": "Miary istotności, miary mocy i miary błędu standardowego", "c": false}, {"t": "Miary liberalne, konserwatywne i miary umiarkowane", "c": false}], "exp": "Różnic — d Cohena; związku — r Pearsona; wyjaśnionej wariancji — R², η²."},
+  {"q": "Średnie dwóch grup to 105 i 100, a SD = 10. Ile wynosi d Cohena?", "opts": [{"t": "0,5", "c": true}, {"t": "5", "c": false}, {"t": "0,05", "c": false}, {"t": "2", "c": false}], "exp": "d = różnica średnich : SD = 5 : 10 = 0,5 — pół odchylenia standardowego."},
+  {"q": "SS między = 30, SS ogółem = 120. Ile wynosi η²?", "opts": [{"t": "0,25", "c": true}, {"t": "0,33", "c": false}, {"t": "4", "c": false}, {"t": "0,75", "c": false}], "exp": "η² = SS między : SS ogółem = 30 : 120 = 0,25 (25% wariancji wyjaśnia czynnik)."},
+  {"q": "Według progów z wykładu η² = 0,10 to efekt:", "opts": [{"t": "średni", "c": true}, {"t": "niewielki", "c": false}, {"t": "duży", "c": false}, {"t": "bardzo duży", "c": false}], "exp": "Progi η²: 0,01–0,06 niewielki, 0,06–0,15 średni, ≥ 0,15 duży."},
+  {"q": "Dlaczego obok p podajemy siłę efektu?", "opts": [{"t": "Bo p zależy też od liczby badanych, a siła efektu — nie", "c": true}, {"t": "Bo p nie mówi, czy wynik jest istotny statystycznie", "c": false}, {"t": "Bo siła efektu zastępuje sprawdzanie założeń testu", "c": false}, {"t": "Bo bez siły efektu nie da się policzyć wartości p", "c": false}], "exp": "Ten sam słaby efekt (η² = 0,02) przy 900 osobach jest istotny, przy 9 — nie."},
+  {"q": "Który zapis wyniku ANOVY jest zgodny z APA?", "opts": [{"t": "F(2, 6) = 35,05, p < 0,001, η² = 0,92", "c": true}, {"t": "F = 35,05 (2; 6), p = 0,000, η² = 92%", "c": false}, {"t": "F(6, 2) = 35,05, p < 0,001, η² = 0,92", "c": false}, {"t": "F(2, 6) = 35, p < 0,05, eta = 0,9", "c": false}], "exp": "Najpierw df między, potem df wewnątrz; statystyki z 2 miejscami; nigdy „p = 0,000”."},
+  {"q": "Gdzie w SPSS znajduje się jednoczynnikowa ANOVA?", "opts": [{"t": "Analiza → Porównaj średnie i proporcje → Jednoczynnikowa ANOVA", "c": true}, {"t": "Analiza → Statystyki opisowe → Częstości → Jednoczynnikowa ANOVA", "c": false}, {"t": "Analiza → Korelacje → Dwuwymiarowe → Jednoczynnikowa ANOVA", "c": false}, {"t": "Analiza → Regresja → Liniowa → Jednoczynnikowa ANOVA", "c": false}], "exp": "W Opcjach zaznaczamy statystyki opisowe, test jednorodności wariancji i wykres średnich; w Post hoc — Tukey/Bonferroni."},
+  {"q": "W jakiej kolejności czytać wydruk jednoczynnikowej ANOVY?", "opts": [{"t": "Opisowe → Levene → ANOVA → post hoc → wykres średnich", "c": true}, {"t": "ANOVA → post hoc → Levene → opisowe → wykres średnich", "c": false}, {"t": "Post hoc → ANOVA → opisowe → wykres → test Levene’a", "c": false}, {"t": "Wykres średnich → post hoc → ANOVA → test Levene’a", "c": false}], "exp": "Najpierw zrozumieć dane, potem założenia, test ogólny, a na końcu porównania szczegółowe."},
+  {"q": "Tukey dla krokodyli: wszystkie pary różnią się istotnie. Jaki był porządek długości?", "opts": [{"t": "Różańcowe > Nilowe > Karłowate", "c": true}, {"t": "Nilowe > Różańcowe > Karłowate", "c": false}, {"t": "Karłowate > Nilowe > Różańcowe", "c": false}, {"t": "Różańcowe > Karłowate > Nilowe", "c": false}], "exp": "W przykładzie z wykładu krokodyle różańcowe były najdłuższe, karłowate — najkrótsze (p = 0,033; < 0,001; 0,006)."},
+  {"q": "Czym jest g Hedgesa?", "opts": [{"t": "Odmianą d Cohena z poprawką na małe próby", "c": true}, {"t": "Testem post hoc dla grup nierównolicznych", "c": false}, {"t": "Miarą jednorodności wariancji w grupach", "c": false}, {"t": "Wersją η² liczoną dla planów mieszanych", "c": false}], "exp": "g Hedgesa to standaryzowana różnica średnich — jak d, ale mniej zawyżona w małych próbach."},
+  {"q": "Badanie snu 11 000 osób: efekt traumy F(1, 10 998) = 48,77, p < 0,001, choć różnica to ok. 10 minut. Co to pokazuje?", "opts": [{"t": "Że wynik istotny nie musi oznaczać dużego efektu", "c": true}, {"t": "Że trauma wydłuża sen o kilka godzin dziennie", "c": false}, {"t": "Że przy dużych próbach test F zawsze jest błędny", "c": false}, {"t": "Że różnica 10 minut to bardzo duży efekt praktyczny", "c": false}], "exp": "Ogromna próba wykrywa nawet malutkie różnice — dlatego patrzymy też na η²."},
+  {"q": "Kiedy zwykle wykonuje się testy post hoc w jednoczynnikowej ANOVIE?", "opts": [{"t": "Gdy F jest istotne, a czynnik ma co najmniej trzy poziomy", "c": true}, {"t": "Gdy F jest nieistotne, żeby jednak znaleźć jakąś różnicę", "c": false}, {"t": "Zawsze przed policzeniem F, żeby wybrać właściwe grupy", "c": false}, {"t": "Gdy czynnik ma dokładnie dwa poziomy i wynik jest istotny", "c": false}], "exp": "Przy dwóch grupach istotne F samo mówi, która średnia jest wyższa — post hoc jest zbędny."}
+];
+
+// ---- SHUFFLE ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---- STATE ----
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = [];
+
+function init() {
+  questions = shuffle(ALL_QUESTIONS);
+  current = 0;
+  score = 0;
+  answered = [];
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById('progText').textContent = 'Pytanie ' + (current + 1) + ' z ' + total;
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  document.getElementById('progBar').style.width = ((current / total) * 100) + '%';
+  document.getElementById('qNum').textContent = 'Pytanie ' + (current + 1);
+  document.getElementById('qText').textContent = q.q;
+
+  const shuffledOpts = shuffle(q.opts.map((o, i) => ({ ...o, origIdx: i })));
+  const letters = ['A', 'B', 'C', 'D'];
+  const wrap = document.getElementById('optionsWrap');
+  wrap.innerHTML = '';
+
+  shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span><span>' + opt.t + '</span>';
+    btn.addEventListener('click', function() {
+      selectAnswer(opt.c, q.exp, btn, wrap, q.q, shuffledOpts, letters, idx);
+    });
+    wrap.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(isCorrect, explanation, clickedBtn, wrap, qText, opts, letters, selectedIdx) {
+  const buttons = wrap.querySelectorAll('.option-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  let correctIdx = -1;
+  opts.forEach((o, i) => { if (o.c) correctIdx = i; });
+
+  buttons[selectedIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect && correctIdx !== -1) {
+    buttons[correctIdx].classList.add('correct');
+  }
+
+  const fb = document.getElementById('feedbackBox');
+  if (isCorrect) {
+    score++;
+    fb.className = 'feedback-box ok show';
+    fb.innerHTML = '<strong>Poprawna odpowiedź!</strong>' + explanation;
+  } else {
+    fb.className = 'feedback-box fail show';
+    fb.innerHTML = '<strong>Niepoprawna odpowiedź.</strong>' + explanation;
+  }
+
+  answered.push({
+    qText: qText,
+    correct: isCorrect,
+    chosen: opts[selectedIdx].t,
+    correctAns: opts.find(o => o.c).t
+  });
+
+  document.getElementById('scoreText').textContent = 'Wynik: ' + score;
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'inline-block';
+  nextBtn.textContent = current + 1 < questions.length ? 'Następne pytanie →' : 'Pokaż wyniki';
+}
+
+document.getElementById('nextBtn').addEventListener('click', function() {
+  current++;
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  const total = questions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('resFinal').textContent = score;
+  document.getElementById('resDenom').textContent = '/' + total;
+  document.getElementById('resCorrect').textContent = score;
+  document.getElementById('resWrong').textContent = wrong;
+  document.getElementById('resPct').textContent = pct + '%';
+
+  let grade, col;
+  if (pct >= 90)      { grade = 'Doskonale!';      col = '#4c1d95'; }
+  else if (pct >= 75) { grade = 'Bardzo dobrze!';  col = '#6d28d9'; }
+  else if (pct >= 60) { grade = 'Dobrze';          col = '#7c3aed'; }
+  else if (pct >= 51) { grade = 'Zaliczone';       col = '#e9c46a'; }
+  else                { grade = 'Wymaga powtórki'; col = '#c1121f'; }
+
+  const gl = document.getElementById('gradeLabel');
+  gl.textContent = grade;
+  gl.style.color = col;
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  answered.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (a.correct ? 'ok' : 'fail');
+    div.innerHTML =
+      '<div class="ri-meta">Pytanie ' + (i + 1) + (a.correct ? ' — Poprawnie' : ' — Błędnie') + '</div>' +
+      '<strong>' + a.qText + '</strong>' +
+      (a.correct ? '' :
+        '<div style="margin-top:.3rem">Twój wybór: <em>' + a.chosen + '</em><br>Poprawna: <em>' + a.correctAns + '</em></div>');
+    rl.appendChild(div);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', init);
+document.getElementById('retryBtn').addEventListener('click', init);
+</script>
+</body>
+</html>
